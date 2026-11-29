@@ -7,8 +7,8 @@ channels with it, receive while offline, and keep their Black start kits with it
 It runs beside **LND (Terminus)** ([lnd-startos-terminus](https://github.com/dav1dpgit/lnd-startos-terminus)):
 Start9's LND package with one patch, which opens the zero-conf channels without anchors that LIJOX wallets ask for.
 
-**Status: running on an operator's server since 2026-11-19.** Current version: **`0.146.0:0`** (adapter
-`v0.146.0`).
+**Status: running on an operator's server since 2026-11-19.** Current version: **`0.146.1:0`** (adapter
+`v0.146.1`).
 
 ## Download
 
