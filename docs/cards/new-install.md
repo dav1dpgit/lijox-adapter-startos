@@ -53,7 +53,11 @@ This replaces LND's program with a patched one. Your channels, your funds and th
 
 6. Wait until LND shows Running. Its title now reads **LND (Terminus)**.
 
-7. Check your channels are active. If you run BTCPay, make a small Lightning invoice and pay it.
+7. LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set it to `10`. Save. LND restarts by itself. Wait until it shows Running.
+
+   A wallet that moves its balance to you opens a channel to your node. LND takes one such channel at a time from each wallet unless this number says more. With 10, a wallet with several channels can move them all, and a move that stopped half way does not block the next one.
+
+8. Check your channels are active. If you run BTCPay, make a small Lightning invoice and pay it.
 
 **From now on.** Do not take Start9's LND update when it shows under **Updates**. It puts the unpatched LND back. Nothing is lost, but the adapter's "LND (Terminus)" line turns red and new wallet channels fail. After each Start9 LND release, a matching LND (Terminus) is published by itself on the releases page, normally within the hour. Install that one.
 

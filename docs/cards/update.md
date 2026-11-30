@@ -31,7 +31,13 @@ Skip this step if your LND already shows the number at the top of the releases p
 
 3. StartOS → **Sideload** → choose the file → confirm. Wait until LND shows Running.
 
-## Step 3. LIJOX Adapter 0.146.1:0
+## Step 3. One LND setting
+
+LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set it to `10`. Save. LND restarts by itself. Wait until it shows Running.
+
+A wallet that moves its balance to you opens a channel to your node. LND takes one such channel at a time from each wallet unless this number says more. With 10, a wallet with several channels can move them all, and a move that stopped half way does not block the next one.
+
+## Step 4. LIJOX Adapter 0.146.1:0
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
    https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.146.1_0
@@ -53,7 +59,7 @@ Skip this step if your LND already shows the number at the top of the releases p
 
 3. StartOS → **Sideload** → choose the file → confirm.
 
-## Step 4. Check
+## Step 5. Check
 
 1. The adapter's health lines are green: API · LND link · LND (Terminus) · Cloudflare tunnel.
 
