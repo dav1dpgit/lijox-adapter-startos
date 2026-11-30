@@ -24,8 +24,8 @@ Two cards take you through it step by step, each complete by itself:
 
 - [New install](docs/cards/new-install.md): a Start9 that has never run LIJOX. LND (Terminus), the Cloudflare tunnel,
   the adapter.
-- [Update](docs/cards/update.md): a server that already runs LND (Terminus) and the adapter. Four steps; settings,
-  data and macaroons stay.
+- [Update](docs/cards/update.md): a server that already runs LND (Terminus) and the adapter. Settings, data and
+  macaroons stay.
 
 The adapter needs StartOS 0.4.0.2 or later and LND (Terminus) installed and running. [instructions.md](instructions.md)
 is the text StartOS shows on the service's page.
