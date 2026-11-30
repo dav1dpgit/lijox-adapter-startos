@@ -1,12 +1,14 @@
 name: Release
 
 # Builds the .s9pk for x86_64 and aarch64 (Start9's shared build workflow) and publishes them, with their SHA-256
-# fingerprints, as a GitHub release named after the package version. Runs on every push to main, and by hand.
+# fingerprints, as a GitHub release named after the package version. Runs on a push to main that changes the package,
+# and by hand. A push that changes only documents or this workflow builds nothing: a build replaces the release's
+# files, and each build has its own fingerprints.
 on:
   workflow_dispatch:
   push:
     branches: ['main']
-    paths-ignore: ['*.md']
+    paths-ignore: ['*.md', 'docs/**', '.github/**']
 
 permissions: {}
 

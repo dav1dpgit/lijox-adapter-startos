@@ -1,0 +1,193 @@
+# LIJOX on your Start9: New install
+
+Card of 2026-11-30 · LIJOX Adapter 0.146.1:0 · LND (Terminus): the newest release on its page
+
+For a Start9 server that has never run LIJOX. You do this once.
+
+## Why
+
+Your Start9 already runs a Lightning node. With these two packages it also serves Lightning wallets. A LiJ wallet user picks your node as their provider. Your node then opens a channel to their wallet, carries their payments, and holds a payment for them while their phone is asleep.
+
+- **You earn the fees you set:** a fee when a channel opens, and a routing fee on the wallet's payments.
+- **You stay in control:** your own fees, limits and coins. Nothing runs on a second machine. LND, BTCPay and RTL keep working as they are.
+- **No wallet is locked in:** LIJOX is one standard that several providers follow. A wallet keeps its recovery kit with its provider and can move its balance to another one.
+- **What it asks of you:** a node that stays online, and on-chain coins to open the channels with.
+
+## What you need first
+
+- StartOS 0.4.2 or later, with Bitcoin synced.
+- LND installed, its wallet unlocked.
+- Coins on-chain in LND's wallet: more than the reserve you will set in Step 3.
+- Public channels with room to send out.
+- A domain at Cloudflare, for two public names.
+- An authenticator app on your phone.
+
+The file names are for an Intel / AMD server (a mini PC or a Start9 server). For an ARM server (a Raspberry Pi), the last section has the names.
+
+## Step 1. LND (Terminus)
+
+This replaces LND's program with a patched one. Your channels, your funds and the apps that use LND (BTCPay, RTL) stay as they are.
+
+1. Check LND is running. BTCPay and RTL too, if you run them.
+
+2. Make a StartOS backup. It is for the worst case only: restoring LND from a backup closes its channels.
+
+3. Open the releases page and download `lnd_x86_64.s9pk`:
+   https://github.com/dav1dpgit/lnd-startos-terminus/releases/latest
+
+   It installs over Start9's LND of the same number or a lower one. If your LND shows a higher number than this page, wait an hour and look again.
+
+4. Check the file. Run one of these in the folder with the file.
+
+   Windows (PowerShell):
+   ```
+   Get-FileHash .\lnd_x86_64.s9pk -Algorithm SHA256
+   ```
+   Mac or Linux:
+   ```
+   shasum -a 256 lnd_x86_64.s9pk
+   ```
+   The answer must match the line for `lnd_x86_64.s9pk` in `SHA256SUMS`, on that same page.
+
+5. StartOS → **Sideload** → choose the file → confirm.
+
+6. Wait until LND shows Running. Its title now reads **LND (Terminus)**.
+
+7. Check your channels are active. If you run BTCPay, make a small Lightning invoice and pay it.
+
+**From now on.** Do not take Start9's LND update when it shows under **Updates**. It puts the unpatched LND back. Nothing is lost, but the adapter's "LND (Terminus)" line turns red and new wallet channels fail. After each Start9 LND release, a matching LND (Terminus) is published by itself on the releases page, normally within the hour. Install that one.
+
+**Way back, Step 1.** If LND does not start, or an app that uses it stops working:
+
+- StartOS → Marketplace → Start9 Registry → **LND**.
+- Press the button it offers (Downgrade or Switch) to install Start9's LND of the same number, without the last ".1".
+- Your channels and funds are the same data. Nothing is lost.
+- Start9's registry can be a few days behind its newest release. Until it offers that number, there is no unpatched LND to go back to.
+
+## Step 2. Cloudflare
+
+LiJ is a web wallet, so your provider needs two public names. Make a completely **new tunnel** for them, on Cloudflare's website, **not** in the Cloudflare Tunnel app on your Start9.
+
+- Do not add a route to a tunnel you already run, for BTCPay or anything else. It cannot reach the adapter.
+- Change nothing in the Cloudflare Tunnel app on your Start9.
+- The LIJOX adapter runs the new tunnel itself. Two tunnels are fine.
+
+On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunnel**. Then, in that new tunnel:
+
+1. Add a public name (example: lsp.yourdomain.com) that points to:
+   ```
+   http://localhost:7000
+   ```
+
+2. Add a second public name (example: lsp-ws.yourdomain.com) that points to:
+   ```
+   http://localhost:7001
+   ```
+
+3. Copy the tunnel's token. Do not install the connector Cloudflare offers. You paste the token in Step 3.
+
+**If Cloudflare will not let you add the names yet.** It may ask for the tunnel to be connected first. Then use this order instead:
+
+1. Copy the token from the connector install command Cloudflare shows. It is the long string starting with `eyJ`. Do not run the command.
+2. Decide your two names now.
+3. Do Step 3, items 1 to 6, with those names and the token.
+4. Wait for the adapter's health lines to go green, Cloudflare tunnel included.
+5. Back on Cloudflare, the tunnel now shows as connected. Add the two names: the first to http://localhost:7000, the second to http://localhost:7001.
+6. Test: open `https://your-first-name/health` in a browser. It shows a short answer, not an error.
+7. Carry on with Step 3 from item 7.
+
+## Step 3. The LIJOX Adapter
+
+1. Open the release and download `lijox-adapter_x86_64.s9pk`:
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.146.1_0
+
+2. Check the file.
+
+   Windows (PowerShell):
+   ```
+   Get-FileHash .\lijox-adapter_x86_64.s9pk -Algorithm SHA256
+   ```
+   Mac or Linux:
+   ```
+   shasum -a 256 lijox-adapter_x86_64.s9pk
+   ```
+   The answer must read:
+   ```
+   c523dab9e50852e35ca64d5a70602a3917241a5d3d7f1c7d65dbd68f16a6bf74
+   ```
+
+3. StartOS → **Sideload** → choose the file → confirm.
+
+4. Open **LIJOX Adapter** → **Settings** → **Start here**. Fill in:
+   - Node name: already filled from LND.
+   - Public HTTPS address: `https://` and your first name.
+   - Public WSS address: `wss://` and your second name.
+   - Cloudflare tunnel token: paste it.
+   - On-chain reserve: your own number, in sats. LND keeps at least this much on-chain. Your balance is shown beside it.
+
+5. Leave **LIJOX registries** as it is. Do not empty it. With it empty, no wallet finds you.
+
+6. Save. Start the adapter if it is not running.
+
+7. Check its health lines are green: API · LND link · LND (Terminus) · Cloudflare tunnel.
+
+8. LND → the **Watchtower Server** task → pick an address → save.
+
+9. LIJOX Adapter → **Console enrolment** → add the code to your authenticator app (SHA1, 6 digits, 30 seconds).
+
+10. Check you are listed. The adapter's **Logs** show this line:
+    ```
+    [Registry] Registered at https://lij-worker.dp-a95.workers.dev
+    ```
+
+**If the adapter will not start.**
+
+- "No public peer address": Settings → Way in → Public peer address → your node's address and port.
+- Anything else: stop at that step and open an issue that names the step:
+  https://github.com/dav1dpgit/lijox-adapter-startos/issues
+  An issue is public. Do not paste your tunnel token or any other secret into it.
+
+**Way back, Step 3.** Stop the LIJOX Adapter, or uninstall it. LND is not touched.
+
+## Your terms
+
+LIJOX Adapter → Settings → **Fees**, **Limits**, **Lease and holds**. An empty number is the adapter's own default. Set your own when you are ready.
+
+## While you serve wallets
+
+- Keep the node online. While it is off, your wallets cannot pay or be paid.
+- Do not reindex Bitcoin or LND.
+- LND: update only from the LND (Terminus) releases page. Never take Start9's LND update.
+- The adapter: a new release is sideloaded over the old one. Your settings stay.
+
+---
+
+## ARM servers (a Raspberry Pi)
+
+The steps are the same. Only the file names and the adapter's fingerprint differ.
+
+The LND file is `lnd_aarch64.s9pk`. Check it with one of these:
+
+```
+Get-FileHash .\lnd_aarch64.s9pk -Algorithm SHA256
+```
+```
+shasum -a 256 lnd_aarch64.s9pk
+```
+
+It must match the line for `lnd_aarch64.s9pk` in `SHA256SUMS`, on the release page.
+
+The adapter file is `lijox-adapter_aarch64.s9pk`. Check it with one of these:
+
+```
+Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
+```
+```
+shasum -a 256 lijox-adapter_aarch64.s9pk
+```
+
+For LIJOX Adapter 0.146.1:0 it must read:
+
+```
+2a22ec23f76c7985e1e94fef96b38e415d581738f11f704ca24541f924384242
+```

@@ -20,10 +20,15 @@ and `SHA256SUMS` with each file's fingerprint. Check your file before installing
 
 ## Install
 
-StartOS 0.4.0.2 or later, with LND (Terminus) installed and running. StartOS → **Sideload** → the `.s9pk`. Then follow
-[instructions.md](instructions.md) (the same text StartOS shows on the service's page).
+Two cards take you through it step by step, each complete by itself:
 
-To update: Sideload the newer `.s9pk` over the installed one. Settings, data and macaroons stay.
+- [New install](docs/cards/new-install.md): a Start9 that has never run LIJOX. LND (Terminus), the Cloudflare tunnel,
+  the adapter.
+- [Update](docs/cards/update.md): a server that already runs LND (Terminus) and the adapter. Four steps; settings,
+  data and macaroons stay.
+
+The adapter needs StartOS 0.4.0.2 or later and LND (Terminus) installed and running. [instructions.md](instructions.md)
+is the text StartOS shows on the service's page.
 
 ## What the package does
 
