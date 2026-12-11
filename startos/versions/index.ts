@@ -4,8 +4,9 @@ import { v_0_119_0_0 } from './v0.119.0_0'
 import { v_0_146_0_0 } from './v0.146.0_0'
 import { v_0_146_1_0 } from './v0.146.1_0'
 import { v_0_152_0_0 } from './v0.152.0_0'
+import { v_0_152_1_0 } from './v0.152.1_0'
 
 export const versionGraph = VersionGraph.of({
   current,
-  other: [v_0_119_0_0, v_0_146_0_0, v_0_146_1_0, v_0_152_0_0],
+  other: [v_0_119_0_0, v_0_146_0_0, v_0_146_1_0, v_0_152_0_0, v_0_152_1_0],
 })

@@ -8,11 +8,15 @@ It runs beside **LND (Terminus)** ([lnd-startos-terminus](https://github.com/dav
 Start9's LND package with two patches. The first opens the zero-conf channels without anchors that LIJOX wallets ask
 for; the second, from `0.21.8-beta:8.2`, passes the two async payments messages of BOLT 12.
 
-**Status: running on an operator's server since 2026-11-19.** Current version: **`0.152.1:0`** (adapter
-`v0.152.1`, with the [offers helper](https://github.com/dav1dpgit/lijox-lnd-offers) `v0.4.2` inside). `0.152.1:0` is
-`0.152.0:0` with one repair in the adapter: after it opens a new channel for a payment, the adapter pays over that
-channel only once LND lists it active. The BOLT 12 parts came with `0.152.0:0`; they are new and had not run on a
-StartOS server before that release.
+**Status: running on an operator's server since 2026-11-19.** Current version: **`0.152.2:0`** (adapter
+`v0.152.2`, with the [offers helper](https://github.com/dav1dpgit/lijox-lnd-offers) `v0.4.2` inside). **Update to
+`0.152.2:0` from any older version.** It is `0.152.1:0` with two repairs in the adapter. First: a payment that waits
+for a wallet has a refund timer; that timer ran on while the adapter opened the channel for the payment or paid the
+wallet itself, so the payer could be refunded while the adapter's own payment to the wallet still went through. Now
+the timer waits for the adapter's own part. Second: a wallet set to Payment holding "Off" is served while it is open,
+and nothing is held for it while it is away. `0.152.1:0` was `0.152.0:0` with one repair: after it opens a new
+channel for a payment, the adapter pays over that channel only once LND lists it active. The BOLT 12 parts came with
+`0.152.0:0`; they are new and had not run on a StartOS server before that release.
 
 ## Download
 
