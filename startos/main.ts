@@ -24,6 +24,9 @@ import {
   lndMount,
   lndScbPath,
   lndTlsCertPath,
+  offersDataDir,
+  offersPort,
+  offersSecretPath,
   recipePath,
   rootCaFile,
   rootCaPath,
@@ -134,6 +137,12 @@ export const main = sdk.setupMain(async ({ effects }) => {
     'adapter-sub',
   )
 
+  // BOLT 12: the three switches build on each other (Settings refuses any other combination; read here the same way).
+  // The store's own reading gives `true` for a switch never set (store.json.ts): on unless turned off.
+  const offersOn = s.offersOn === true
+  const offersAsync = offersOn && s.offersAsync === true
+  const offerHold = offersAsync && s.offerHold === true
+
   const env: Record<string, string | undefined> = {
     // where things are
     ADAPTER_PORT: String(apiPort),
@@ -197,6 +206,19 @@ export const main = sdk.setupMain(async ({ effects }) => {
     LEASE_DAYS: opt(s.leaseDays),
     LSPS2_OFFLINE_HOLD_ENABLED: s.offlineHold ? 'true' : 'false',
 
+    // BOLT 12 (0.152.0:0), each the provider's own choice in Settings, on unless turned off. The link to the
+    // offers helper; the helper keeping and handing out wallets' static invoices (read by the helper itself — the
+    // adapter gets the same value so both agree); the hold at the payer's provider. run-adapter.sh and
+    // run-offers.sh take the two async values away again on an LND that does not pass the two async messages.
+    OFFERS_ON: offersOn ? '1' : undefined,
+    OFFERS_HELPER_URL: offersOn ? `http://127.0.0.1:${offersPort}` : undefined,
+    OFFERS_SECRET_FILE: offersOn ? offersSecretPath : undefined,
+    OFFERS_ASYNC: offersAsync ? '1' : undefined,
+    OFFER_HOLD: offerHold ? '1' : undefined,
+    OFFER_HOLD_MAX_PER_WALLET: offerHold
+      ? opt(s.offerHoldMaxPerWallet)
+      : undefined,
+
     // Mix pools (Tatara); LND's own limits are read from its lnd.conf
     TATARA_ENABLED: s.tataraEnabled ? 'true' : 'false',
     TATARA_SIZES: s.tataraSizes || undefined,
@@ -212,6 +234,22 @@ export const main = sdk.setupMain(async ({ effects }) => {
     MACAROON: `${keysDir}/adapter.hex`,
   }
 
+  // the offers helper's own environment: where the adapter answers it, where LND is (the adapter's own two values),
+  // where its files are. Its key on LND is the prepare step's file; run-offers.sh names it.
+  const offersEnv: Record<string, string | undefined> = {
+    ADAPTER_PORT: String(apiPort),
+    OFFERS_PORT: String(offersPort),
+    OFFERS_SECRET_FILE: offersSecretPath,
+    OFFERS_DATA_DIR: offersDataDir,
+    LND_GRPC_ENDPOINT: grpc,
+    LND_TLS_CERT_PATH: lndTlsCertPath,
+    OFFERS_ASYNC: offersAsync ? '1' : undefined,
+  }
+
+  // Two entries are there only while their switch is on (0.152.0:0; the switches are on unless turned off):
+  // 'offers' — the offers helper, its own program, only while "Wallets paid by BOLT 12 offer" is on;
+  // 'async-payments' — only while async payments are on: is LND the build that passes their two messages? The start
+  // scripts keep them off when it is not; this line says so on the service's page.
   return sdk.Daemons.of(effects)
     .addOneshot('prepare', {
       subcontainer: sub,
@@ -225,6 +263,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
           RECIPE: recipePath,
           KEYS_DIR: keysDir,
           PEER_ADDRESS_OVERRIDE: s.publicPeerAddress ?? '',
+          OFFERS: offersOn ? '1' : '',
         },
       },
       requires: [],
@@ -299,6 +338,72 @@ export const main = sdk.setupMain(async ({ effects }) => {
       },
       requires: ['prepare'],
     })
+    .addDaemon('offers', () =>
+      offersOn
+        ? {
+            subcontainer: sub,
+            exec: {
+              command: ['/opt/lijox-start9/run-offers.sh'],
+              user: 'root',
+              env: offersEnv,
+            },
+            ready: {
+              display: i18n('Offers helper'),
+              fn: () =>
+                sdk.healthCheck.runHealthScript(
+                  [
+                    'sh',
+                    '-c',
+                    `wget -q -O /dev/null --header "x-offers-secret: $(cat ${offersSecretPath})" http://127.0.0.1:${offersPort}/health`,
+                  ],
+                  sub,
+                  {
+                    message: () => i18n('The offers helper is answering'),
+                    errorMessage: i18n('The offers helper is not answering'),
+                  },
+                ),
+              gracePeriod: 120_000,
+            },
+            requires: ['prepare'],
+          }
+        : null,
+    )
+    .addHealthCheck('async-payments', () =>
+      offersAsync
+        ? {
+            ready: {
+              display: i18n('Async payments'),
+              fn: async () => {
+                const r = await sub.exec(
+                  ['node', '/opt/lijox-start9/lnd-facts.js', 'async'],
+                  {
+                    env: factsEnv,
+                    timeout: 20_000,
+                  },
+                )
+                if (r.exitCode === 0)
+                  return {
+                    result: 'success' as const,
+                    message: i18n('LND passes the two async payments messages'),
+                  }
+                if (r.exitCode === 2)
+                  return {
+                    result: 'failure' as const,
+                    message: i18n(
+                      'Async payments are turned on, but LND does not pass their two messages. Install LND (Terminus) 0.21.8-beta:8.2 or higher, then restart the LIJOX Adapter. Until then they stay off; nothing is lost.',
+                    ),
+                  }
+                return {
+                  result: 'failure' as const,
+                  message: i18n('Cannot read LND’s version'),
+                }
+              },
+              trigger: sdk.trigger.cooldownTrigger(300_000),
+            },
+            requires: ['prepare'],
+          }
+        : null,
+    )
     .addDaemon('tunnel', () =>
       s.tunnelToken
         ? {

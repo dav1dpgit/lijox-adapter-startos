@@ -1,17 +1,23 @@
 // LIJOX Adapter for StartOS — read a few facts from LND's REST port.
 //
-//   node lnd-facts.js facts    prints one JSON line: { alias, version, terminus, onchain_confirmed_sat,
+//   node lnd-facts.js facts    prints one JSON line: { alias, version, terminus, patches, onchain_confirmed_sat,
 //                              onchain_total_sat } — the Settings form shows the alias as the default name and the
-//                              on-chain balance beside the on-chain reserve. Exit 1 when LND does not answer.
+//                              on-chain balance beside the on-chain reserve; `patches` (lnd-build.js) tells it
+//                              whether the two async payments switches may be turned on. Exit 1 when LND does not
+//                              answer.
 //   node lnd-facts.js health   the "LND (Terminus)" health check: exit 0 when LND's version line carries the
 //                              "-terminus" stamp of LND (Terminus), exit 2 when it does not (Start9's stock build),
 //                              exit 1 when LND does not answer. Prints LND's version line.
+//   node lnd-facts.js async    the "Async payments" health check (0.152.0:0): exit 0 when LND's version line
+//                              carries the stamp of the build with the second patch ("-terminus-2" or higher),
+//                              exit 2 when it does not, exit 1 when LND does not answer. Prints LND's version line.
 //
 // env: LND_REST host:port · REST_CA path (empty = no certificate check) · MACAROON path (a binary .macaroon, or a
 //      file holding it as hex)
 'use strict'
 const fs = require('fs')
 const https = require('https')
+const { patchesOf } = require('./lnd-build.js')
 
 const env = process.env
 const mode = process.argv[2] || 'facts'
@@ -56,10 +62,15 @@ async function main() {
   const mac = macaroonHex()
   const info = await get('/v1/getinfo', mac)
   const version = String(info.version || '')
-  const terminus = /-terminus\b/.test(version)
+  const patches = patchesOf(version)
+  const terminus = patches >= 1
   if (mode === 'health') {
     console.log(version)
     process.exit(terminus ? 0 : 2)
+  }
+  if (mode === 'async') {
+    console.log(version)
+    process.exit(patches >= 2 ? 0 : 2)
   }
   let bal = {}
   try { bal = await get('/v1/balance/blockchain', mac) } catch (_) {}
@@ -67,6 +78,7 @@ async function main() {
     alias: String(info.alias || ''),
     version,
     terminus,
+    patches,
     onchain_confirmed_sat: bal.confirmed_balance === undefined ? null : Number(bal.confirmed_balance),
     onchain_total_sat: bal.total_balance === undefined ? null : Number(bal.total_balance),
   }))

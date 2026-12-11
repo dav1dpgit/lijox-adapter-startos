@@ -7,20 +7,32 @@
 //    or when the stored macaroon stops working (LND restored, key revoked), then deletes the old root key id so the
 //    old macaroons stop working. Nothing to do by hand on any operator's box.
 // 3. Writes the node identity (public key, public peer address) the adapter registers with.
+// 4. (0.152.0:0) Writes which LND build this is, from LND's own version line (lnd-build.json; lnd-build.js reads
+//    it): the adapter's and the helper's start scripts keep async payments off on an LND without the second patch.
+// 5. (0.152.0:0) Keeps the offers helper's key, only while the operator has turned the helper on (OFFERS=1): two
+//    rights and no other — read onion messages, send onion messages — under a root key id of its own. Turned off:
+//    that root key id is deleted at LND and the key's file removed. A failure here is said in the log and never
+//    stops the adapter.
 // Secrets go to files under KEYS_DIR (mode 0600), never to the log.
 //
 // env: LND_REST host:port · REST_CA path (empty = no certificate check) · ADMIN_MACAROON path · RECIPE path ·
-//      KEYS_DIR path · PEER_ADDRESS_OVERRIDE host:port (optional)
+//      KEYS_DIR path · PEER_ADDRESS_OVERRIDE host:port (optional) · OFFERS 1 = the offers helper is turned on
 'use strict'
 const fs = require('fs')
 const path = require('path')
 const https = require('https')
 const crypto = require('crypto')
+const { patchesOf } = require('./lnd-build.js')
 
 const env = process.env
 const [restHost, restPort] = splitHostPort(env.LND_REST || '')
 const KEYS = env.KEYS_DIR || '/data/lnd-keys'
 const CLOSE_PERMISSIONS = [{ entity: 'uri', action: '/lnrpc.Lightning/CloseChannel' }]
+// the offers helper's two rights on LND (DP, 2026-12-08: "Approved" — read onion messages and send onion messages only)
+const OFFERS_PERMISSIONS = [
+  { entity: 'uri', action: '/lnrpc.Lightning/SubscribeOnionMessages' },
+  { entity: 'uri', action: '/lnrpc.Lightning/SendOnionMessage' },
+]
 const ca = env.REST_CA ? fs.readFileSync(env.REST_CA) : null
 
 function splitHostPort(s) {
@@ -73,6 +85,40 @@ function writeSecret(name, data) {
 }
 function readJson(name) {
   try { return JSON.parse(fs.readFileSync(path.join(KEYS, name), 'utf8')) } catch (_) { return null }
+}
+function removeFile(name) {
+  try { fs.unlinkSync(path.join(KEYS, name)) } catch (_) {}
+}
+
+// 5. The offers helper's key. Baked at every start while the helper is on: a new macaroon under the SAME root key id
+// (one id per install, kept in offers-state.json), so nothing piles up at LND and an LND that was restored gets the
+// key again by itself. The id is never the adapter's own: deleting one must not end the other.
+async function offersKey(admin) {
+  const on = env.OFFERS === '1'
+  const st = readJson('offers-state.json')
+  if (!on) {
+    if (st && st.root_key_id) {
+      removeFile('offers.hex')
+      const d = await rest('DELETE', '/v1/macaroon/' + encodeURIComponent(st.root_key_id), admin)
+      if (d.status === 200) {
+        removeFile('offers-state.json')
+        log(`the offers helper is turned off — its key on LND is deleted (root key id ${st.root_key_id})`)
+      } else {
+        log(`the offers helper is turned off — its key could not be deleted at LND (HTTP ${d.status}); tried again at the next start`)
+      }
+    }
+    return
+  }
+  const adapterId = String((readJson('state.json') || {}).root_key_id || '')
+  let id = st && st.root_key_id ? String(st.root_key_id) : ''
+  while (!id || id === adapterId) id = String(crypto.randomInt(1000000, 2000000000))
+  const r = await rest('POST', '/v1/macaroon', admin, { permissions: OFFERS_PERMISSIONS, root_key_id: id })
+  if (r.status !== 200 || !r.json || !/^[0-9a-f]{100,}$/.test(String(r.json.macaroon || ''))) {
+    throw new Error(`baking it failed: HTTP ${r.status} ${r.text.slice(0, 200)}`)
+  }
+  writeSecret('offers.hex', r.json.macaroon)
+  writeSecret('offers-state.json', JSON.stringify({ root_key_id: id, permissions: OFFERS_PERMISSIONS.length, baked_at: new Date().toISOString() }))
+  log(`the offers helper's key is baked: 2 permissions (read onion messages, send onion messages), root key id ${id}`)
 }
 
 async function main() {
@@ -141,6 +187,23 @@ async function main() {
   writeSecret('identity.json', JSON.stringify({ pubkey: info.identity_pubkey, host }))
   log(`node ${String(info.identity_pubkey).slice(0, 16)}… · public peer address ${host || '(none advertised)'}` +
     (override ? ' (from Settings)' : ''))
+
+  // 4. which LND build this is
+  const version = String(info.version || '')
+  const patches = patchesOf(version)
+  writeSecret('lnd-build.json', JSON.stringify({ version, patches, read_at: new Date().toISOString() }))
+  log(`LND says: ${version || '(no version line)'} — ` +
+    (patches === 0 ? 'Start9’s stock build, not LND (Terminus)'
+      : patches === 1 ? 'LND (Terminus) with the first patch alone: async payments stay off on it'
+        : `LND (Terminus) with ${patches} patches`))
+
+  // 5. the offers helper's key
+  try {
+    await offersKey(admin)
+  } catch (e) {
+    removeFile('offers.hex')
+    log(`the offers helper's key: ${e.message} — the adapter starts; the helper does not`)
+  }
 }
 
 main().catch((e) => {

@@ -443,6 +443,45 @@ const buildSpec = (balance: string) =>
         }),
       }),
     ),
+    bolt12: Value.object(
+      {
+        name: i18n('BOLT 12'),
+        description: i18n(
+          'All three are on unless you turn them off. Each needs the one above it: with one off, the ones below it do nothing.',
+        ),
+      },
+      InputSpec.of({
+        offersOn: Value.toggle({
+          name: i18n('Wallets paid by BOLT 12 offer'),
+          description: i18n(
+            'A small helper runs beside the adapter. It answers a payer for a wallet that is closed, on a payment code the wallet prepared. The wallet’s secrets stay on its phone.',
+          ),
+          default: true,
+        }),
+        offersAsync: Value.toggle({
+          name: i18n('Async payments: answer for my closed wallets'),
+          description: i18n(
+            'When someone pays one of your wallets that is closed, the payment waits at the payer’s provider, and this server tells that provider when your wallet opens. Needs the switch above and LND (Terminus) 0.21.8-beta:8.2 or higher; on an older LND it does nothing.',
+          ),
+          default: true,
+        }),
+        offerHold: Value.toggle({
+          name: i18n('Async payments: hold my wallets’ payments'),
+          description: i18n(
+            'When one of your wallets pays a wallet that is closed, the payment waits in your wallet’s own channel with you, for at most about 3 days, until the payee’s provider says the payee is open. Nothing of yours is locked and no fee is taken. Needs the two switches above.',
+          ),
+          default: true,
+        }),
+        offerHoldMaxPerWallet: optionalNumber(
+          i18n('Payments held for one wallet'),
+          i18n(
+            'How many payments of one sending wallet may wait here at once.',
+          ),
+          'payments',
+          i18n('Default: 5'),
+        ),
+      }),
+    ),
     advanced: Value.object(
       { name: i18n('Advanced'), description: null },
       InputSpec.of({
@@ -465,7 +504,7 @@ export const settings = sdk.Action.withInput(
   async ({ effects }) => ({
     name: i18n('Settings'),
     description: i18n(
-      'This provider’s name, public addresses, on-chain reserve, way in, fees and limits',
+      'This provider’s name, public addresses, on-chain reserve, way in, fees, limits and BOLT 12',
     ),
     warning: null,
     allowedStatuses: 'any',
@@ -529,6 +568,12 @@ export const settings = sdk.Action.withInput(
         tataraChannelPools: s?.tataraChannelPools ?? false,
         tataraChannelSizes: s?.tataraChannelSizes ?? null,
       },
+      bolt12: {
+        offersOn: s?.offersOn ?? true,
+        offersAsync: s?.offersAsync ?? true,
+        offerHold: s?.offerHold ?? true,
+        offerHoldMaxPerWallet: s?.offerHoldMaxPerWallet ?? null,
+      },
       advanced: { restCertificateCheck: s?.restCertificateCheck ?? true },
     }
   },
@@ -545,6 +590,35 @@ export const settings = sdk.Action.withInput(
     const m = input.mixPools
     if (m.tataraChannelPools && !m.tataraChannelSizes?.trim())
       throw new Error(i18n('Channel pools need their sizes.'))
+    // BOLT 12: the three switches are on unless the operator turns one off (DP, 2026-12-10 20:46). Each needs the
+    // one above it: with a switch off, the ones below it do nothing (main.ts reads them that way), and they are
+    // saved as the operator left them. Async payments need an LND that passes their two messages (LND (Terminus)
+    // with the second patch — its version line reads "-terminus-2" or higher). A switch the operator had turned off
+    // and now turns on is checked against LND as it runs now; one that is on already (all three are after an
+    // install or an update) is saved as it is: LND is read again at every start, and async payments do nothing
+    // there on an LND without the patch.
+    const b = input.bolt12
+    const before = await storeJson.read().once()
+    const asyncTurnedOn =
+      b.offersOn &&
+      b.offersAsync &&
+      (!before?.offersAsync || (b.offerHold && !before?.offerHold))
+    if (asyncTurnedOn) {
+      const f = await lndFacts(effects)
+      if (!f)
+        throw new Error(
+          i18n(
+            'Async payments were not turned on: LND could not be read. Start LND and unlock its wallet, then save again.',
+          ),
+        )
+      if (f.patches < 2)
+        throw new Error(
+          i18n(
+            'Async payments were not turned on: they need LND (Terminus) 0.21.8-beta:8.2 or higher, and this server’s LND says “${version}”. Install the newest LND (Terminus), then save again.',
+            { version: f.version },
+          ),
+        )
+    }
     await storeJson.merge(effects, {
       nodeName: input.startHere.nodeName,
       publicHttpsUrl: input.startHere.publicHttpsUrl,
@@ -581,6 +655,10 @@ export const settings = sdk.Action.withInput(
       tataraSizes: m.tataraSizes?.trim() || null,
       tataraChannelPools: m.tataraChannelPools,
       tataraChannelSizes: m.tataraChannelSizes?.trim() || null,
+      offersOn: b.offersOn,
+      offersAsync: b.offersAsync,
+      offerHold: b.offerHold,
+      offerHoldMaxPerWallet: b.offerHoldMaxPerWallet,
       restCertificateCheck: input.advanced.restCertificateCheck,
     })
   },

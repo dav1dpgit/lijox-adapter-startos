@@ -2,6 +2,8 @@
 export const apiPort = 7000
 export const wsPort = 7001
 export const consolePort = 7004
+// the offers helper's own port, on 127.0.0.1 inside the container only (the adapter calls it there)
+export const offersPort = 8792
 // cloudflared's metrics server (its /ready answers 200 once the tunnel is connected)
 export const tunnelMetrics = '127.0.0.1:20241'
 
@@ -9,6 +11,9 @@ export const dataDir = '/data' as const
 export const lndMount = '/mnt/lnd' as const
 export const keysDir = `${dataDir}/lnd-keys` as const
 export const adapterDataDir = `${dataDir}/adapter` as const
+// the offers helper's files (its state and the word it and the adapter show each other)
+export const offersDataDir = `${dataDir}/offers` as const
+export const offersSecretPath = `${offersDataDir}/secret` as const
 export const rootCaFile = 'startos-root-ca.pem'
 export const rootCaPath = `${dataDir}/${rootCaFile}` as const
 export const adminMacaroonPath =

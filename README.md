@@ -5,10 +5,12 @@ running LND becomes a LIJOX Lightning service provider: wallets that speak the L
 channels with it, receive while offline, and keep their Black start kits with it. Nothing runs on a second machine.
 
 It runs beside **LND (Terminus)** ([lnd-startos-terminus](https://github.com/dav1dpgit/lnd-startos-terminus)):
-Start9's LND package with one patch, which opens the zero-conf channels without anchors that LIJOX wallets ask for.
+Start9's LND package with two patches. The first opens the zero-conf channels without anchors that LIJOX wallets ask
+for; the second, from `0.21.8-beta:8.2`, passes the two async payments messages of BOLT 12.
 
-**Status: running on an operator's server since 2026-11-19.** Current version: **`0.146.1:0`** (adapter
-`v0.146.1`).
+**Status: running on an operator's server since 2026-11-19.** Current version: **`0.152.0:0`** (adapter
+`v0.152.0`, with the [offers helper](https://github.com/dav1dpgit/lijox-lnd-offers) `v0.4.2` inside). The BOLT 12
+parts of `0.152.0:0` are new and have not run on a StartOS server before this release.
 
 ## Download
 
@@ -42,7 +44,15 @@ is the text StartOS shows on the service's page.
   for `lncli`, under a root key id of its own; bakes again by itself when a release changes the permission list.
 - **Settings**: *Start here* — node name (from LND's alias), the public HTTPS and WSS addresses, a Cloudflare tunnel
   token, and the on-chain reserve (the operator's own number; LND's on-chain balance is shown beside it). Then the way
-  in, the LIJOX registries, fees, limits, the lease and the offline hold, Mix pools.
+  in, the LIJOX registries, fees, limits, the lease and the offline hold, Mix pools, BOLT 12.
+- **BOLT 12** (from `0.152.0:0`). A wallet at the provider can pay an offer with nothing to set up. Three switches
+  under *Settings → BOLT 12* are on unless the operator turns one off: *Wallets paid by BOLT 12 offer* (the offers
+  helper runs as a program of its own inside the container, at one pinned commit of its public repository, checked
+  against `offers-release.sha256`; its key on LND has two rights, read onion messages and send onion messages),
+  *Async payments: answer for my closed wallets*, and *Async payments: hold my wallets' payments*. The two async
+  ones need LND (Terminus) `0.21.8-beta:8.2` or later: on an older LND they do nothing and the *Async payments*
+  health line is red. The helper's own file is left out of the StartOS backup, because a copy from an earlier day
+  would give out a payment hash a second time; after a restore each wallet hands its offer over again by itself.
 - **Made at install, never typed**: the route token, the console's TOTP secret, the wake-push key pair.
 - **Interfaces**: API (7000), WebSocket (7001), Console (7004, TOTP login — keep it on the local network).
 - **What it reaches out to**: LND on the same server; the LIJOX registries set; a price feed; wallet vendors' push

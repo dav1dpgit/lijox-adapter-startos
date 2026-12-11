@@ -65,6 +65,15 @@ const shape = z.looseObject({
   tataraChannelPools: z.boolean().catch(false),
   tataraChannelSizes: str,
 
+  // BOLT 12 (0.152.0:0) — ON unless the operator turns one off (DP, 2026-12-10 20:46: "these switches should be
+  // default-on"; before that word they were off until turned on). A store written by an earlier version has none
+  // of the three, so an update turns them on. The two async ones still do nothing on an LND without the second
+  // patch (run-adapter.sh, run-offers.sh), and a health line says so.
+  offersOn: z.boolean().catch(true),
+  offersAsync: z.boolean().catch(true),
+  offerHold: z.boolean().catch(true),
+  offerHoldMaxPerWallet: num,
+
   // advanced
   restCertificateCheck: z.boolean().catch(true),
 })

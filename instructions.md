@@ -23,6 +23,22 @@ open channels with it, receive while offline, and keep their Black start kits wi
 2. **LND → Watchtower Server**: pick the address other nodes reach it on. LIJOX providers watch for each other.
 3. **Console enrolment**: add the code to an authenticator app (SHA1, 6 digits, 30 seconds).
 
+## BOLT 12
+
+Your wallets can pay BOLT 12 offers with nothing to set up. Three more things are on after an install or an update,
+each with a switch in **Settings → BOLT 12**:
+
+1. **Wallets paid by BOLT 12 offer.** A small helper runs beside the adapter and answers a payer for a wallet that is
+   closed. The wallet's secrets stay on its phone.
+2. **Async payments: answer for my closed wallets.** A payment for one of your wallets that is closed waits at the
+   payer's provider until your wallet opens.
+3. **Async payments: hold my wallets' payments.** A payment of one of your wallets for a closed payee waits in that
+   wallet's own channel with you, for at most about 3 days. Nothing of yours is locked and no fee is taken.
+
+The two async payments switches need **LND (Terminus) 0.21.8-beta:8.2 or higher**. On an older LND they do nothing
+and the "Async payments" health line is red until LND is updated. Each switch needs the one above it: with one off,
+the ones below it do nothing.
+
 ## Stay online
 
 While this server is off, its wallets cannot pay or be paid, and after 24 hours the LIJOX registry marks it stale. Do
