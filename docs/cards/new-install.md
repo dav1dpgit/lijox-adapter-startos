@@ -1,6 +1,6 @@
 # LIJOX on your Start9: New install
 
-Card of 2026-11-30 · LIJOX Adapter 0.146.1:0 · LND (Terminus): the newest release on its page
+Card of 2026-12-10 · LIJOX Adapter 0.152.0:0 · LND (Terminus): the newest release on its page, 0.21.8-beta:8.2 or higher
 
 For a Start9 server that has never run LIJOX. You do this once.
 
@@ -59,12 +59,12 @@ This replaces LND's program with a patched one. Your channels, your funds and th
 
 8. Check your channels are active. If you run BTCPay, make a small Lightning invoice and pay it.
 
-**From now on.** Do not take Start9's LND update when it shows under **Updates**. It puts the unpatched LND back. Nothing is lost, but the adapter's "LND (Terminus)" line turns red and new wallet channels fail. After each Start9 LND release, a matching LND (Terminus) is published by itself on the releases page, normally within the hour. Install that one.
+**From now on.** Do not take Start9's LND update when it shows under **Updates**. It puts the unpatched LND back. Nothing is lost, but the adapter's "LND (Terminus)" and "Async payments" lines turn red, new wallet channels fail, and async payments stop. After each Start9 LND release, a matching LND (Terminus) is published by itself on the releases page, normally within the hour. Install that one.
 
 **Way back, Step 1.** If LND does not start, or an app that uses it stops working:
 
 - StartOS → Marketplace → Start9 Registry → **LND**.
-- Press the button it offers (Downgrade or Switch) to install Start9's LND of the same number, without the last ".1".
+- Press the button it offers (Downgrade or Switch) to install Start9's LND of the same number, without the last ".2" (for `0.21.8-beta:8.2` that is `0.21.8-beta:8`).
 - Your channels and funds are the same data. Nothing is lost.
 - Start9's registry can be a few days behind its newest release. Until it offers that number, there is no unpatched LND to go back to.
 
@@ -103,7 +103,7 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
 ## Step 3. The LIJOX Adapter
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
-   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.146.1_0
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.152.0_0
 
 2. Check the file.
 
@@ -117,7 +117,7 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
    ```
    The answer must read:
    ```
-   c523dab9e50852e35ca64d5a70602a3917241a5d3d7f1c7d65dbd68f16a6bf74
+   e041d46550a2adddb11fb3ac0d6fdccd30bba776549fa6fab64cfbf618328393
    ```
 
 3. StartOS → **Sideload** → choose the file → confirm.
@@ -133,7 +133,7 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
 
 6. Save. Start the adapter if it is not running.
 
-7. Check its health lines are green: API · LND link · LND (Terminus) · Cloudflare tunnel.
+7. Check its health lines are green: API · LND link · LND (Terminus) · Offers helper · Async payments · Cloudflare tunnel.
 
 8. LND → the **Watchtower Server** task → pick an address → save.
 
@@ -151,7 +151,24 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
   https://github.com/dav1dpgit/lijox-adapter-startos/issues
   An issue is public. Do not paste your tunnel token or any other secret into it.
 
+**If a health line stays red.**
+
+- "Async payments" is red: your LND is older than `0.21.8-beta:8.2`. Install the newest LND (Terminus) with Step 1, then restart the LIJOX Adapter.
+- "Offers helper" is red: your provider still runs. Turn off the first switch under Settings → BOLT 12 (next section), and open an issue as above.
+
 **Way back, Step 3.** Stop the LIJOX Adapter, or uninstall it. LND is not touched.
+
+## BOLT 12: what is on
+
+Your wallets can pay BOLT 12 offers with nothing to set up. Three more things are on after the install. They are in LIJOX Adapter → **Actions** → **Settings** → **BOLT 12**.
+
+1. **Wallets paid by BOLT 12 offer.** A small helper runs beside the adapter. It answers a payer for a wallet that is closed, on a payment code the wallet prepared. The wallet's secrets stay on its phone.
+2. **Async payments: answer for my closed wallets.** When someone pays one of your wallets that is closed, the payment waits at the PAYER's provider. Your server tells that provider when your wallet opens.
+3. **Async payments: hold my wallets' payments.** When one of YOUR wallets pays a wallet that is closed, the payment waits in your wallet's own channel with you, for at most about 3 days. Nothing of yours is locked, you take no fee for it, and you hold no secret of the payment. The Console's card "Held for a closed payee" shows what is held.
+
+To turn one off: set its switch to Off and Save. Each switch needs the one above it: with one off, the ones below it do nothing.
+
+The helper's own file is not in the StartOS backup. After a restore, each wallet hands its offer over again by itself the next time it opens.
 
 ## Your terms
 
@@ -190,8 +207,8 @@ Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
 shasum -a 256 lijox-adapter_aarch64.s9pk
 ```
 
-For LIJOX Adapter 0.146.1:0 it must read:
+For LIJOX Adapter 0.152.0:0 it must read:
 
 ```
-2a22ec23f76c7985e1e94fef96b38e415d581738f11f704ca24541f924384242
+2e26d36cb2e19ab980d4485f2ec6bed104803fb8512a82944b79712e7fa34fc4
 ```

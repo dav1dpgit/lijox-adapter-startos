@@ -1,8 +1,16 @@
 # LIJOX on your Start9: Update
 
-Card of 2026-11-30 · LIJOX Adapter 0.146.1:0 · LND (Terminus): the newest release on its page
+Card of 2026-12-10 · LIJOX Adapter 0.152.0:0 · LND (Terminus) 0.21.8-beta:8.2 or higher
 
-For a server that already runs LND (Terminus) and the LIJOX Adapter. Your settings, channels and funds stay. With this update, a wallet can move its balance to or from your provider, and it takes its Lightning address along.
+For a server that already runs LND (Terminus) and the LIJOX Adapter. Your settings, channels and funds stay.
+
+This update brings BOLT 12 to your provider. After it:
+
+- A wallet at your provider can pay a BOLT 12 offer.
+- A wallet at your provider can be paid by its own offer while it is closed.
+- A payment for a closed wallet can wait at the payer's provider instead of along the route (async payments).
+
+All of it is on after the update. The last step says what each part is and how to turn it off.
 
 The file names are for an Intel / AMD server (a mini PC or a Start9 server). For an ARM server (a Raspberry Pi), the last section has the names.
 
@@ -12,7 +20,7 @@ Make a StartOS backup. It is for the worst case only: restoring LND from a backu
 
 ## Step 2. LND (Terminus)
 
-Skip this step if your LND already shows the number at the top of the releases page.
+Your LND must show `0.21.8-beta:8.2` or higher. Do this step before the adapter. Skip it if your LND already shows the number at the top of the releases page.
 
 1. Open the releases page and download `lnd_x86_64.s9pk`:
    https://github.com/dav1dpgit/lnd-startos-terminus/releases/latest
@@ -31,16 +39,18 @@ Skip this step if your LND already shows the number at the top of the releases p
 
 3. StartOS → **Sideload** → choose the file → confirm. Wait until LND shows Running.
 
+What is new in this LND: it hands two more kinds of message to the adapter ("a payment is waiting" and "send it now"). It changes no channel, no payment and nothing LND has stored.
+
 ## Step 3. One LND setting
+
+Skip this step if it already reads `10`.
 
 LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set it to `10`. Save. LND restarts by itself. Wait until it shows Running.
 
-A wallet that moves its balance to you opens a channel to your node. LND takes one such channel at a time from each wallet unless this number says more. With 10, a wallet with several channels can move them all, and a move that stopped half way does not block the next one.
-
-## Step 4. LIJOX Adapter 0.146.1:0
+## Step 4. LIJOX Adapter 0.152.0:0
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
-   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.146.1_0
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.152.0_0
 
 2. Check the file.
 
@@ -54,23 +64,52 @@ A wallet that moves its balance to you opens a channel to your node. LND takes o
    ```
    The answer must read:
    ```
-   c523dab9e50852e35ca64d5a70602a3917241a5d3d7f1c7d65dbd68f16a6bf74
+   e041d46550a2adddb11fb3ac0d6fdccd30bba776549fa6fab64cfbf618328393
    ```
 
 3. StartOS → **Sideload** → choose the file → confirm.
 
 ## Step 5. Check
 
-1. The adapter's health lines are green: API · LND link · LND (Terminus) · Cloudflare tunnel.
+1. The adapter's health lines are green: API · LND link · LND (Terminus) · Offers helper · Async payments · Cloudflare tunnel.
 
-2. The adapter's **Logs** show this line:
+2. The adapter's **Logs** hold three lines that contain these words. Other lines stand between them.
    ```
-   LIJOX Adapter v0.146.1
+   LIJOX Adapter v0.152.0
    ```
+   ```
+   lijox-offers 0.4.2
+   ```
+   ```
+   async payments are ON here
+   ```
+
+**If "Async payments" is red.** Your LND is older than `0.21.8-beta:8.2`. Do Step 2, then restart the LIJOX Adapter. Until then async payments do nothing. Nothing is lost.
+
+**If "Offers helper" is red.** Your provider still runs: wallets pay and are paid as before. Turn off the first switch of Step 6, and open an issue:
+https://github.com/dav1dpgit/lijox-adapter-startos/issues
+An issue is public. Do not paste your tunnel token or any other secret into it.
+
+## Step 6. What is now on
+
+Nothing to do in this step unless you want one of these off. They are in LIJOX Adapter → **Actions** → **Settings** → **BOLT 12**.
+
+1. **Wallets paid by BOLT 12 offer.**
+   A small helper runs beside the adapter. It answers a payer for a wallet that is closed, on a payment code the wallet prepared. The wallet's secrets stay on its phone.
+
+2. **Async payments: answer for my closed wallets.**
+   When someone pays one of your wallets that is closed, the payment waits at the PAYER's provider. Your server tells that provider when your wallet opens.
+
+3. **Async payments: hold my wallets' payments.**
+   When one of YOUR wallets pays a wallet that is closed, the payment waits in your wallet's own channel with you, for at most about 3 days, until the payee's provider says the payee is open. Nothing of yours is locked, you take no fee for it, and you hold no secret of the payment. The Console's card "Held for a closed payee" shows what is held.
+
+To turn one off: set its switch to Off and Save. The adapter restarts by itself. Each switch needs the one above it: with one off, the ones below it do nothing. Nothing that was paid is affected.
+
+One thing to know about backups: the helper's own file is not in the StartOS backup. After a restore, each wallet hands its offer over again by itself the next time it opens.
 
 ## From now on
 
-Do not take Start9's LND update when it shows under **Updates**. It puts the unpatched LND back. Nothing is lost, but the adapter's "LND (Terminus)" line turns red and new wallet channels fail.
+Do not take Start9's LND update when it shows under **Updates**. It puts the unpatched LND back. Nothing is lost, but the adapter's "LND (Terminus)" and "Async payments" lines turn red, new wallet channels fail, and async payments stop.
 
 After each Start9 LND release, a matching LND (Terminus) is published by itself on the releases page, normally within the hour. Install that one, with Step 2.
 
@@ -100,8 +139,8 @@ Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
 shasum -a 256 lijox-adapter_aarch64.s9pk
 ```
 
-For LIJOX Adapter 0.146.1:0 it must read:
+For LIJOX Adapter 0.152.0:0 it must read:
 
 ```
-2a22ec23f76c7985e1e94fef96b38e415d581738f11f704ca24541f924384242
+2e26d36cb2e19ab980d4485f2ec6bed104803fb8512a82944b79712e7fa34fc4
 ```
