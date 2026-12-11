@@ -1,8 +1,10 @@
 # LIJOX on your Start9: Update
 
-Card of 2026-12-11 · LIJOX Adapter 0.152.1:0 · LND (Terminus) 0.21.8-beta:8.2 or higher
+Card of 2026-12-11 · LIJOX Adapter 0.152.2:0 · LND (Terminus) 0.21.8-beta:8.2 or higher
 
 For a server that already runs LND (Terminus) and the LIJOX Adapter. Your settings, channels and funds stay.
+
+**Install this update soon.** It closes a way a provider could lose a payment: a Lightning payment that waited for a wallet could be refunded to the payer while your server still paid the wallet. Every adapter version before 0.152.2:0 has it. Nothing to set.
 
 This update brings BOLT 12 to your provider. After it:
 
@@ -47,10 +49,10 @@ Skip this step if it already reads `10`.
 
 LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set it to `10`. Save. LND restarts by itself. Wait until it shows Running.
 
-## Step 4. LIJOX Adapter 0.152.1:0
+## Step 4. LIJOX Adapter 0.152.2:0
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
-   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.152.1_0
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.152.2_0
 
 2. Check the file.
 
@@ -64,7 +66,7 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
    ```
    The answer must read:
    ```
-   2612b625c501ff3386ebfcf659903713eb4e740d30f59c65bb68cbb70fbdbba2
+   e2cdf506c666ceac36088bed1580a7e5f98be75664992d5f6aa49a67120d79eb
    ```
 
 3. StartOS → **Sideload** → choose the file → confirm.
@@ -75,7 +77,7 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
 
 2. The adapter's **Logs** hold three lines that contain these words. Other lines stand between them.
    ```
-   LIJOX Adapter v0.152.1
+   LIJOX Adapter v0.152.2
    ```
    ```
    lijox-offers 0.4.2
@@ -139,8 +141,8 @@ Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
 shasum -a 256 lijox-adapter_aarch64.s9pk
 ```
 
-For LIJOX Adapter 0.152.1:0 it must read:
+For LIJOX Adapter 0.152.2:0 it must read:
 
 ```
-16882d79096bee2e6d364d739f207b43b8d7926b5b7ce60f2cbd7dc5497c269b
+965c4bf35bde564fe059cd381b35a824c4b478fc532718036dd988432ae10fbd
 ```
