@@ -5,12 +5,18 @@ running LND becomes a LIJOX Lightning service provider: wallets that speak the L
 channels with it, receive while offline, and keep their Black start kits with it. Nothing runs on a second machine.
 
 It runs beside **LND (Terminus)** ([lnd-startos-terminus](https://github.com/dav1dpgit/lnd-startos-terminus)):
-Start9's LND package with two patches. The first opens the zero-conf channels without anchors that LIJOX wallets ask
-for; the second, from `0.21.8-beta:8.2`, passes the two async payments messages of BOLT 12.
+Start9's LND package with three patches. The first opens the zero-conf channels without anchors that LIJOX wallets
+ask for; the second, from `0.21.8-beta:8.2`, passes the two async payments messages of BOLT 12; the third, from
+`0.21.8-beta:10.3`, sends a held payment on when it is let go while the paying wallet is closed.
 
-**Status: running on an operator's server since 2026-11-19.** Current version: **`0.152.2:0`** (adapter
+**Status: running on an operator's server since 2026-11-19.** Current version: **`0.152.2:1`** (adapter
 `v0.152.2`, with the [offers helper](https://github.com/dav1dpgit/lijox-lnd-offers) `v0.4.2` inside). **Update to
-`0.152.2:0` from any older version.** It is `0.152.1:0` with two repairs in the adapter. First: a payment that waits
+`0.152.2:1` from any older version.** It is `0.152.2:0` with one change in the package, and the same adapter and
+helper: the third BOLT 12 switch, the hold, now needs LND (Terminus) `0.21.8-beta:10.3` or later. An older LND sends
+a held payment back to the payer when the payee's wallet opens while the paying wallet is closed: the payee is woken
+and gets nothing. On an older LND the hold now stays off, the *Held payments* health line is red and says what to
+install, and such a payment waits at the payee's provider, as it did before the hold. `0.152.2:0` was `0.152.1:0`
+with two repairs in the adapter. First: a payment that waits
 for a wallet has a refund timer; that timer ran on while the adapter opened the channel for the payment or paid the
 wallet itself, so the payer could be refunded while the adapter's own payment to the wallet still went through. Now
 the timer waits for the adapter's own part. Second: a wallet set to Payment holding "Off" is served while it is open,
@@ -57,7 +63,10 @@ is the text StartOS shows on the service's page.
   against `offers-release.sha256`; its key on LND has two rights, read onion messages and send onion messages),
   *Async payments: answer for my closed wallets*, and *Async payments: hold my wallets' payments*. The two async
   ones need LND (Terminus) `0.21.8-beta:8.2` or later: on an older LND they do nothing and the *Async payments*
-  health line is red. The helper's own file is left out of the StartOS backup, because a copy from an earlier day
+  health line is red. The third, the hold, needs `0.21.8-beta:10.3` or later (from `0.152.2:1`): on an older LND it
+  stays off and the *Held payments* health line is red. With the hold on, once the payee is paid while the paying
+  wallet is closed, that wallet has to be opened again within about a day; if it stays closed longer, LND closes its
+  channel on-chain to collect the payment, and the wallet says so at the send. The helper's own file is left out of the StartOS backup, because a copy from an earlier day
   would give out a payment hash a second time; after a restore each wallet hands its offer over again by itself.
 - **Made at install, never typed**: the route token, the console's TOTP secret, the wake-push key pair.
 - **Interfaces**: API (7000), WebSocket (7001), Console (7004, TOTP login — keep it on the local network).

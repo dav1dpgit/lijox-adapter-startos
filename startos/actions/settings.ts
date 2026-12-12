@@ -468,7 +468,7 @@ const buildSpec = (balance: string) =>
         offerHold: Value.toggle({
           name: i18n('Async payments: hold my wallets’ payments'),
           description: i18n(
-            'When one of your wallets pays a wallet that is closed, the payment waits in your wallet’s own channel with you, for at most about 3 days, until the payee’s provider says the payee is open. Nothing of yours is locked and no fee is taken. Needs the two switches above.',
+            'When one of your wallets pays a wallet that is closed, the payment waits in your wallet’s own channel with you, for at most about 3 days, until the payee’s provider says the payee is open. Nothing of yours is locked and no fee is taken. Needs the two switches above and LND (Terminus) 0.21.8-beta:10.3 or higher; on an older LND it does nothing.',
           ),
           default: true,
         }),
@@ -596,7 +596,9 @@ export const settings = sdk.Action.withInput(
     // with the second patch — its version line reads "-terminus-2" or higher). A switch the operator had turned off
     // and now turns on is checked against LND as it runs now; one that is on already (all three are after an
     // install or an update) is saved as it is: LND is read again at every start, and async payments do nothing
-    // there on an LND without the patch.
+    // there on an LND without the patch. The hold (the third switch) needs the third patch too (0.152.2:1,
+    // "-terminus-3" or higher): an LND without it sends a held payment back to the payer when it is let go while
+    // the paying wallet is closed.
     const b = input.bolt12
     const before = await storeJson.read().once()
     const asyncTurnedOn =
@@ -615,6 +617,18 @@ export const settings = sdk.Action.withInput(
         throw new Error(
           i18n(
             'Async payments were not turned on: they need LND (Terminus) 0.21.8-beta:8.2 or higher, and this server’s LND says “${version}”. Install the newest LND (Terminus), then save again.',
+            { version: f.version },
+          ),
+        )
+      // the hold comes into use with this save: its own switch was off, or async payments were off under it
+      if (
+        b.offerHold &&
+        (!before?.offerHold || !before?.offersAsync) &&
+        f.patches < 3
+      )
+        throw new Error(
+          i18n(
+            'The hold was not turned on: it needs LND (Terminus) 0.21.8-beta:10.3 or higher, and this server’s LND says “${version}”. Install the newest LND (Terminus), then save again. To save without the hold, turn the third BOLT 12 switch off.',
             { version: f.version },
           ),
         )

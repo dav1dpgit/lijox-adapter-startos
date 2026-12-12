@@ -19,7 +19,8 @@ export type LndFacts = {
   version: string
   terminus: boolean
   // how many LND (Terminus) patches LND's version line names: 0 = Start9's stock build, 1 = the first patch alone,
-  // 2 = also the one that passes the two async payments messages (docker/lnd-build.js)
+  // 2 = also the one that passes the two async payments messages, 3 = also the one that sends a held payment on
+  // when the paying wallet is closed (docker/lnd-build.js)
   patches: number
   onchain_confirmed_sat: number | null
   onchain_total_sat: number | null

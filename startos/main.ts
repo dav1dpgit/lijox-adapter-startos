@@ -404,6 +404,46 @@ export const main = sdk.setupMain(async ({ effects }) => {
           }
         : null,
     )
+    // 0.152.2:1 — the hold needs LND (Terminus) with the third patch (docker/lnd-build.js). On an older LND
+    // run-adapter.sh keeps the hold off, and this line is red and says why.
+    .addHealthCheck('held-payments', () =>
+      offerHold
+        ? {
+            ready: {
+              display: i18n('Held payments'),
+              fn: async () => {
+                const r = await sub.exec(
+                  ['node', '/opt/lijox-start9/lnd-facts.js', 'hold'],
+                  {
+                    env: factsEnv,
+                    timeout: 20_000,
+                  },
+                )
+                if (r.exitCode === 0)
+                  return {
+                    result: 'success' as const,
+                    message: i18n(
+                      'LND sends a held payment on when the paying wallet is closed',
+                    ),
+                  }
+                if (r.exitCode === 2)
+                  return {
+                    result: 'failure' as const,
+                    message: i18n(
+                      'Holding payments for a closed payee is turned on, but this LND sends a held payment back to the payer when the paying wallet is closed. Install LND (Terminus) 0.21.8-beta:10.3 or higher, then restart the LIJOX Adapter. Until then the hold stays off and such a payment waits at the payee’s provider, as before; nothing is lost.',
+                    ),
+                  }
+                return {
+                  result: 'failure' as const,
+                  message: i18n('Cannot read LND’s version'),
+                }
+              },
+              trigger: sdk.trigger.cooldownTrigger(300_000),
+            },
+            requires: ['prepare'],
+          }
+        : null,
+    )
     .addDaemon('tunnel', () =>
       s.tunnelToken
         ? {

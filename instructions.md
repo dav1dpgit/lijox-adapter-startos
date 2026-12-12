@@ -36,8 +36,14 @@ each with a switch in **Settings → BOLT 12**:
    wallet's own channel with you, for at most about 3 days. Nothing of yours is locked and no fee is taken.
 
 The two async payments switches need **LND (Terminus) 0.21.8-beta:8.2 or higher**. On an older LND they do nothing
-and the "Async payments" health line is red until LND is updated. Each switch needs the one above it: with one off,
-the ones below it do nothing.
+and the "Async payments" health line is red until LND is updated. The third switch (the hold) needs **LND (Terminus)
+0.21.8-beta:10.3 or higher**: an older LND sends a held payment back to the payer when the paying wallet is closed,
+so there the hold stays off and the "Held payments" health line is red until LND is updated. Each switch needs the
+one above it: with one off, the ones below it do nothing.
+
+With the hold on: once the payee is paid while the paying wallet is closed, that wallet has to be opened again within
+about a day. If it stays closed longer, LND closes its channel on-chain to collect the payment. The wallet tells its
+user so at the send.
 
 ## Stay online
 

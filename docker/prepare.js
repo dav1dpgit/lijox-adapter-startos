@@ -8,7 +8,8 @@
 //    old macaroons stop working. Nothing to do by hand on any operator's box.
 // 3. Writes the node identity (public key, public peer address) the adapter registers with.
 // 4. (0.152.0:0) Writes which LND build this is, from LND's own version line (lnd-build.json; lnd-build.js reads
-//    it): the adapter's and the helper's start scripts keep async payments off on an LND without the second patch.
+//    it): the adapter's and the helper's start scripts keep async payments off on an LND without the second patch,
+//    and (0.152.2:1) the adapter's start script keeps the hold off on an LND without the third.
 // 5. (0.152.0:0) Keeps the offers helper's key, only while the operator has turned the helper on (OFFERS=1): two
 //    rights and no other — read onion messages, send onion messages — under a root key id of its own. Turned off:
 //    that root key id is deleted at LND and the key's file removed. A failure here is said in the log and never
@@ -195,7 +196,8 @@ async function main() {
   log(`LND says: ${version || '(no version line)'} — ` +
     (patches === 0 ? 'Start9’s stock build, not LND (Terminus)'
       : patches === 1 ? 'LND (Terminus) with the first patch alone: async payments stay off on it'
-        : `LND (Terminus) with ${patches} patches`))
+        : patches === 2 ? 'LND (Terminus) with 2 patches: the hold for a closed payee stays off on it'
+          : `LND (Terminus) with ${patches} patches`))
 
   // 5. the offers helper's key
   try {

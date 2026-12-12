@@ -11,6 +11,9 @@
 //   node lnd-facts.js async    the "Async payments" health check (0.152.0:0): exit 0 when LND's version line
 //                              carries the stamp of the build with the second patch ("-terminus-2" or higher),
 //                              exit 2 when it does not, exit 1 when LND does not answer. Prints LND's version line.
+//   node lnd-facts.js hold     the "Held payments" health check (0.152.2:1): exit 0 when LND's version line carries
+//                              the stamp of the build with the third patch ("-terminus-3" or higher), exit 2 when it
+//                              does not, exit 1 when LND does not answer. Prints LND's version line.
 //
 // env: LND_REST host:port · REST_CA path (empty = no certificate check) · MACAROON path (a binary .macaroon, or a
 //      file holding it as hex)
@@ -71,6 +74,10 @@ async function main() {
   if (mode === 'async') {
     console.log(version)
     process.exit(patches >= 2 ? 0 : 2)
+  }
+  if (mode === 'hold') {
+    console.log(version)
+    process.exit(patches >= 3 ? 0 : 2)
   }
   let bal = {}
   try { bal = await get('/v1/balance/blockchain', mac) } catch (_) {}
