@@ -1,6 +1,6 @@
 # LIJOX on your Start9: New install
 
-Card of 2026-12-11 · LIJOX Adapter 0.152.2:0 · LND (Terminus): the newest release on its page, 0.21.8-beta:8.2 or higher
+Card of 2026-12-12 · LIJOX Adapter 0.152.2:0 · LND (Terminus): the newest release on its page, 0.21.8-beta:10.3 or higher
 
 For a Start9 server that has never run LIJOX. You do this once.
 
@@ -64,7 +64,7 @@ This replaces LND's program with a patched one. Your channels, your funds and th
 **Way back, Step 1.** If LND does not start, or an app that uses it stops working:
 
 - StartOS → Marketplace → Start9 Registry → **LND**.
-- Press the button it offers (Downgrade or Switch) to install Start9's LND of the same number, without the last ".2" (for `0.21.8-beta:8.2` that is `0.21.8-beta:8`).
+- Press the button it offers (Downgrade or Switch) to install Start9's LND of the same number, without the last ".3" (for `0.21.8-beta:10.3` that is `0.21.8-beta:10`).
 - Your channels and funds are the same data. Nothing is lost.
 - Start9's registry can be a few days behind its newest release. Until it offers that number, there is no unpatched LND to go back to.
 
@@ -164,7 +164,7 @@ Your wallets can pay BOLT 12 offers with nothing to set up. Three more things ar
 
 1. **Wallets paid by BOLT 12 offer.** A small helper runs beside the adapter. It answers a payer for a wallet that is closed, on a payment code the wallet prepared. The wallet's secrets stay on its phone.
 2. **Async payments: answer for my closed wallets.** When someone pays one of your wallets that is closed, the payment waits at the PAYER's provider. Your server tells that provider when your wallet opens.
-3. **Async payments: hold my wallets' payments.** When one of YOUR wallets pays a wallet that is closed, the payment waits in your wallet's own channel with you, for at most about 3 days. Nothing of yours is locked, you take no fee for it, and you hold no secret of the payment. The Console's card "Held for a closed payee" shows what is held.
+3. **Async payments: hold my wallets' payments.** When one of YOUR wallets pays a wallet that is closed, the payment waits in your wallet's own channel with you, for at most about 3 days. Nothing of yours is locked, you take no fee for it, and you hold no secret of the payment. The Console's card "Held for a closed payee" shows what is held. It needs LND (Terminus) `0.21.8-beta:10.3` or higher for a paying wallet that is closed when the payee opens. Once the payee is paid, the paying wallet has to be opened again within about a day: if it stays closed longer, your LND closes that wallet's channel on-chain to collect the payment. The wallet tells its user so at the send.
 
 To turn one off: set its switch to Off and Save. Each switch needs the one above it: with one off, the ones below it do nothing.
 
