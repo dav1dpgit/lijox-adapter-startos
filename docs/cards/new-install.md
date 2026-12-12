@@ -1,6 +1,6 @@
 # LIJOX on your Start9: New install
 
-Card of 2026-12-12 · LIJOX Adapter 0.152.2:0 · LND (Terminus): the newest release on its page, 0.21.8-beta:10.3 or higher
+Card of 2026-12-12 · LIJOX Adapter 0.152.2:1 · LND (Terminus): the newest release on its page, 0.21.8-beta:10.3 or higher
 
 For a Start9 server that has never run LIJOX. You do this once.
 
@@ -103,7 +103,7 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
 ## Step 3. The LIJOX Adapter
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
-   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.152.2_0
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.152.2_1
 
 2. Check the file.
 
@@ -117,7 +117,7 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
    ```
    The answer must read:
    ```
-   e2cdf506c666ceac36088bed1580a7e5f98be75664992d5f6aa49a67120d79eb
+   35267187d3f54f199984c2d3aecc86dfc694ab9cc1c5a450164386edd680fc5c
    ```
 
 3. StartOS → **Sideload** → choose the file → confirm.
@@ -133,7 +133,7 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
 
 6. Save. Start the adapter if it is not running.
 
-7. Check its health lines are green: API · LND link · LND (Terminus) · Offers helper · Async payments · Cloudflare tunnel.
+7. Check its health lines are green: API · LND link · LND (Terminus) · Offers helper · Async payments · Held payments · Cloudflare tunnel.
 
 8. LND → the **Watchtower Server** task → pick an address → save.
 
@@ -154,6 +154,7 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
 **If a health line stays red.**
 
 - "Async payments" is red: your LND is older than `0.21.8-beta:8.2`. Install the newest LND (Terminus) with Step 1, then restart the LIJOX Adapter.
+- "Held payments" is red: your LND is older than `0.21.8-beta:10.3`. Install the newest LND (Terminus) with Step 1, then restart the LIJOX Adapter. Until then the hold stays off: a payment from one of your wallets to a closed payee waits at the payee's provider. Nothing is lost.
 - "Offers helper" is red: your provider still runs. Turn off the first switch under Settings → BOLT 12 (next section), and open an issue as above.
 
 **Way back, Step 3.** Stop the LIJOX Adapter, or uninstall it. LND is not touched.
@@ -164,7 +165,7 @@ Your wallets can pay BOLT 12 offers with nothing to set up. Three more things ar
 
 1. **Wallets paid by BOLT 12 offer.** A small helper runs beside the adapter. It answers a payer for a wallet that is closed, on a payment code the wallet prepared. The wallet's secrets stay on its phone.
 2. **Async payments: answer for my closed wallets.** When someone pays one of your wallets that is closed, the payment waits at the PAYER's provider. Your server tells that provider when your wallet opens.
-3. **Async payments: hold my wallets' payments.** When one of YOUR wallets pays a wallet that is closed, the payment waits in your wallet's own channel with you, for at most about 3 days. Nothing of yours is locked, you take no fee for it, and you hold no secret of the payment. The Console's card "Held for a closed payee" shows what is held. It needs LND (Terminus) `0.21.8-beta:10.3` or higher for a paying wallet that is closed when the payee opens. Once the payee is paid, the paying wallet has to be opened again within about a day: if it stays closed longer, your LND closes that wallet's channel on-chain to collect the payment. The wallet tells its user so at the send.
+3. **Async payments: hold my wallets' payments.** When one of YOUR wallets pays a wallet that is closed, the payment waits in your wallet's own channel with you, for at most about 3 days. Nothing of yours is locked, you take no fee for it, and you hold no secret of the payment. The Console's card "Held for a closed payee" shows what is held. It needs LND (Terminus) `0.21.8-beta:10.3` or higher: on an older LND it stays off and "Held payments" is red. Once the payee is paid, the paying wallet has to be opened again within about a day: if it stays closed longer, your LND closes that wallet's channel on-chain to collect the payment. The wallet tells its user so at the send.
 
 To turn one off: set its switch to Off and Save. Each switch needs the one above it: with one off, the ones below it do nothing.
 
@@ -207,8 +208,8 @@ Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
 shasum -a 256 lijox-adapter_aarch64.s9pk
 ```
 
-For LIJOX Adapter 0.152.2:0 it must read:
+For LIJOX Adapter 0.152.2:1 it must read:
 
 ```
-965c4bf35bde564fe059cd381b35a824c4b478fc532718036dd988432ae10fbd
+eb20bdf5e4fc40d41c86fde2a9026fcf0ee791b489656262ba3b8a70fa9231b7
 ```
