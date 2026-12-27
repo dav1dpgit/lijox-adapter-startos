@@ -74,6 +74,14 @@ const shape = z.looseObject({
   offerHold: z.boolean().catch(true),
   offerHoldMaxPerWallet: num,
 
+  // merges and whole payments (0.160.0:0) — a store written by an earlier version has none of the four: merges are
+  // then ON (the adapter's own default since 0.159.0), a merge may open a new channel, the merge fee is the
+  // adapter's default (0), and paying a recipient whole is OFF (the adapter's own default since 0.157.0)
+  mergeEnabled: z.boolean().catch(true),
+  mergeNewChannel: z.boolean().catch(true),
+  mergeFeeSats: num,
+  wholeEnabled: z.boolean().catch(false),
+
   // advanced
   restCertificateCheck: z.boolean().catch(true),
 })

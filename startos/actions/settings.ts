@@ -382,7 +382,7 @@ const buildSpec = (balance: string) =>
           i18n('Lease period'),
           i18n('Days without contact before the lease closes a channel.'),
           'days',
-          i18n('Default: 60 days'),
+          i18n('Default: 180 days'),
         ),
         offlineHold: Value.toggle({
           name: i18n('Hold payments for sleeping wallets'),
@@ -482,6 +482,45 @@ const buildSpec = (balance: string) =>
         ),
       }),
     ),
+    merges: Value.object(
+      {
+        name: i18n('Merges and whole payments'),
+        description: i18n(
+          'What this provider does for a wallet beyond carrying its payments. Each is your own choice.',
+        ),
+      },
+      InputSpec.of({
+        mergeEnabled: Value.toggle({
+          name: i18n('Merge a wallet’s channels into one'),
+          description: i18n(
+            'A wallet with two or more channels with you can make them into one. The wallet pays you out of the channels that will close; you pay the same amount, less the fee, back to it through the one channel that stays; the wallet then closes the others. You collect only once the wallet has taken your payment. Off stops new merges; one under way runs to its end.',
+          ),
+          default: true,
+        }),
+        mergeNewChannel: Value.toggle({
+          name: i18n('A merge may open a new channel'),
+          description: i18n(
+            'When none of the wallet’s channels has the room, you open one new channel for the merge, at your listed opening fee. Off: a merge goes only into a channel the wallet already has.',
+          ),
+          default: true,
+        }),
+        mergeFeeSats: optionalNumber(
+          i18n('Merge fee'),
+          i18n(
+            'Your own fee for a merge. The wallet also pays the mining fee of each close of a channel you opened and, for a new channel, your opening fee.',
+          ),
+          'sats',
+          i18n('Default: 0 sats'),
+        ),
+        wholeEnabled: Value.toggle({
+          name: i18n('Pay a recipient whole for a wallet'),
+          description: i18n(
+            'Some recipients take a payment only in one piece. When a wallet’s payment would have to go in shards, you pay the recipient in one piece, and the wallet pays you the amount plus the route’s fee and your own routing fee, on the same payment hash. You can collect only by paying the recipient. Off stops new requests; one under way runs to its end.',
+          ),
+          default: false,
+        }),
+      }),
+    ),
     advanced: Value.object(
       { name: i18n('Advanced'), description: null },
       InputSpec.of({
@@ -504,7 +543,7 @@ export const settings = sdk.Action.withInput(
   async ({ effects }) => ({
     name: i18n('Settings'),
     description: i18n(
-      'This provider’s name, public addresses, on-chain reserve, way in, fees, limits and BOLT 12',
+      'This provider’s name, public addresses, on-chain reserve, way in, fees, limits, BOLT 12, merges and whole payments',
     ),
     warning: null,
     allowedStatuses: 'any',
@@ -573,6 +612,12 @@ export const settings = sdk.Action.withInput(
         offersAsync: s?.offersAsync ?? true,
         offerHold: s?.offerHold ?? true,
         offerHoldMaxPerWallet: s?.offerHoldMaxPerWallet ?? null,
+      },
+      merges: {
+        mergeEnabled: s?.mergeEnabled ?? true,
+        mergeNewChannel: s?.mergeNewChannel ?? true,
+        mergeFeeSats: s?.mergeFeeSats ?? null,
+        wholeEnabled: s?.wholeEnabled ?? false,
       },
       advanced: { restCertificateCheck: s?.restCertificateCheck ?? true },
     }
@@ -673,6 +718,10 @@ export const settings = sdk.Action.withInput(
       offersAsync: b.offersAsync,
       offerHold: b.offerHold,
       offerHoldMaxPerWallet: b.offerHoldMaxPerWallet,
+      mergeEnabled: input.merges.mergeEnabled,
+      mergeNewChannel: input.merges.mergeNewChannel,
+      mergeFeeSats: input.merges.mergeFeeSats,
+      wholeEnabled: input.merges.wholeEnabled,
       restCertificateCheck: input.advanced.restCertificateCheck,
     })
   },

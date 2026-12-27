@@ -219,6 +219,13 @@ export const main = sdk.setupMain(async ({ effects }) => {
       ? opt(s.offerHoldMaxPerWallet)
       : undefined,
 
+    // several channels made into one (adapter 0.159.0, 0.160.0) and a recipient paid whole (0.157.0), each the
+    // provider's own choice in Settings: merges on unless turned off, paying whole off unless turned on
+    MERGE_ENABLED: s.mergeEnabled ? 'true' : 'false',
+    MERGE_NEW_CHANNEL: s.mergeNewChannel ? 'true' : 'false',
+    MERGE_FEE_SATS: opt(s.mergeFeeSats),
+    WHOLE_ENABLED: s.wholeEnabled ? 'true' : 'false',
+
     // Mix pools (Tatara); LND's own limits are read from its lnd.conf
     TATARA_ENABLED: s.tataraEnabled ? 'true' : 'false',
     TATARA_SIZES: s.tataraSizes || undefined,

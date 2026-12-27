@@ -9,9 +9,14 @@ Start9's LND package with three patches. The first opens the zero-conf channels 
 ask for; the second, from `0.21.8-beta:8.2`, passes the two async payments messages of BOLT 12; the third, from
 `0.21.8-beta:10.3`, sends a held payment on when it is let go while the paying wallet is closed.
 
-**Status: running on an operator's server since 2026-11-19.** Current version: **`0.152.2:1`** (adapter
-`v0.152.2`, with the [offers helper](https://github.com/dav1dpgit/lijox-lnd-offers) `v0.4.2` inside). **Update to
-`0.152.2:1` from any older version.** It is `0.152.2:0` with one change in the package, and the same adapter and
+**Status: running on an operator's server since 2026-11-19.** Current version: **`0.160.0:0`** (adapter
+`v0.160.0`, with the [offers helper](https://github.com/dav1dpgit/lijox-lnd-offers) `v0.4.2` inside). **Update to
+`0.160.0:0` from any older version.** It brings the adapter's releases 0.153.0 to 0.160.0 in one step and four new
+settings under *Settings → Merges and whole payments*: merges (on unless turned off), whether a merge may open a
+new channel (on), the merge fee (0 unless set), and paying a recipient whole (off unless turned on). The lease
+period left empty is now 180 days (it was 60); a period the operator set is kept. No new permission is asked of
+LND. Not seen by the makers: an install of `0.160.0:0` on a StartOS server. `0.152.2:1` was `0.152.2:0` with one
+change in the package, and the same adapter and
 helper: the third BOLT 12 switch, the hold, now needs LND (Terminus) `0.21.8-beta:10.3` or later. An older LND sends
 a held payment back to the payer when the payee's wallet opens while the paying wallet is closed: the payee is woken
 and gets nothing. On an older LND the hold now stays off, the *Held payments* health line is red and says what to
@@ -68,6 +73,16 @@ is the text StartOS shows on the service's page.
   wallet is closed, that wallet has to be opened again within about a day; if it stays closed longer, LND closes its
   channel on-chain to collect the payment, and the wallet says so at the send. The helper's own file is left out of the StartOS backup, because a copy from an earlier day
   would give out a payment hash a second time; after a restore each wallet hands its offer over again by itself.
+- **Merges and whole payments** (from `0.160.0:0`). Four settings under *Settings → Merges and whole payments*.
+  *Merge a wallet's channels into one* (on unless turned off): a wallet with two or more channels with the
+  provider can make them into one. The wallet pays the provider out of the channels that will close; the provider
+  pays the same amount, less the fee, back on the same payment hash through the one channel that stays, or through
+  one new channel when none has the room (*A merge may open a new channel*, on); the wallet then closes the
+  others. The provider collects only once the wallet has taken its payment. The fee: the mining fee of each close
+  of a channel the provider opened, the *Merge fee* (0 unless set), and for a new channel the listed opening fee.
+  *Pay a recipient whole for a wallet* (off unless turned on): for a recipient that takes a payment only in one
+  piece, the provider pays it in one piece and collects from the wallet on the same payment hash; it can collect
+  only by paying the recipient. NWC is off in this package.
 - **Made at install, never typed**: the route token, the console's TOTP secret, the wake-push key pair.
 - **Interfaces**: API (7000), WebSocket (7001), Console (7004, TOTP login — keep it on the local network).
 - **What it reaches out to**: LND on the same server; the LIJOX registries set; a price feed; wallet vendors' push

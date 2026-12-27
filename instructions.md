@@ -45,6 +45,23 @@ With the hold on: once the payee is paid while the paying wallet is closed, that
 about a day. If it stays closed longer, LND closes its channel on-chain to collect the payment. The wallet tells its
 user so at the send.
 
+## Merges and whole payments
+
+Settings, "Merges and whole payments". Each is your own choice.
+
+1. **Merge a wallet's channels into one** (on unless you turn it off). A wallet with two or more channels with you can
+   make them into one. The wallet pays you out of the channels that will close; you pay the same amount, less the fee,
+   back to it on the same payment hash through the one channel that stays; the wallet then closes the others. You
+   collect only once the wallet has taken your payment. Off stops new merges; one under way runs to its end.
+2. **A merge may open a new channel** (on). When none of the wallet's channels has the room, you open one new channel
+   for the merge, at your listed opening fee. Off: a merge goes only into a channel the wallet already has.
+3. **Merge fee** (empty = 0 sats). Your own fee for a merge. The wallet also pays the mining fee of each close of a
+   channel you opened and, for a new channel, your opening fee.
+4. **Pay a recipient whole for a wallet** (off unless you turn it on). Some recipients take a payment only in one
+   piece. When a wallet's payment would have to go in shards, you pay the recipient in one piece and the wallet pays
+   you the amount plus the route's fee and your own routing fee, on the same payment hash. You can collect only by
+   paying the recipient.
+
 ## Stay online
 
 While this server is off, its wallets cannot pay or be paid, and after 24 hours the LIJOX registry marks it stale. Do
