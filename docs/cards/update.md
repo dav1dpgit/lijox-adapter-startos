@@ -1,12 +1,14 @@
 # LIJOX on your Start9: Update
 
-Card of 2026-12-12 · LIJOX Adapter 0.152.2:1 · LND (Terminus) 0.21.8-beta:10.3 or higher
+Card of 2026-12-26 · LIJOX Adapter 0.160.0:0 · LND (Terminus) 0.21.8-beta:10.3 or higher
 
 For a server that already runs LND (Terminus) and the LIJOX Adapter. Your settings, channels and funds stay.
 
 **Install this update soon.** It closes a way a provider could lose a payment: a Lightning payment that waited for a wallet could be refunded to the payer while your server still paid the wallet. Every adapter version before 0.152.2:0 has it. Nothing to set.
 
-**New on 2026-12-12: LND (Terminus) 0.21.8-beta:10.3 and LIJOX Adapter 0.152.2:1.** If you did this card before, do Step 2 and Step 4 again, Step 2 first, and nothing else. On an older LND, a payment that waits at your server for a closed payee came back to the payer when the paying wallet was closed at the moment the payee opened. With 10.3 it goes through. Adapter 0.152.2:1 runs the same adapter program as 0.152.2:0. What it adds: on an LND older than 10.3 it keeps the hold off, and a new health line, "Held payments", is red and says so.
+**New on 2026-12-26: LIJOX Adapter 0.160.0:0.** If you did this card before, do Step 4 and Step 5 again, and nothing else. It brings eight releases of the adapter in one step. Two things change by themselves: wallets can merge their channels with you into one (ON; Step 7 says what that is and how to turn it off), and the lease period, if you left it empty, is 180 days and no longer 60 (the lease is still off unless you turned it on). One thing is new and OFF until you turn it on: paying a recipient whole (Step 7). Also in it: a shop's Register shows the payer's own fiat figure, and a changed amount replaces the first unpaid request. It asks no new permission of LND.
+
+**Since 2026-12-12: LND (Terminus) 0.21.8-beta:10.3.** If your LND is older than 10.3, do Step 2 as well, before Step 4. On an older LND, a payment that waits at your server for a closed payee came back to the payer when the paying wallet was closed at the moment the payee opened. With 10.3 it goes through. On an LND older than 10.3 the adapter keeps the hold off, and the health line "Held payments" is red and says so.
 
 This update brings BOLT 12 to your provider. After it:
 
@@ -54,10 +56,10 @@ Skip this step if it already reads `10`.
 
 LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set it to `10`. Save. LND restarts by itself. Wait until it shows Running.
 
-## Step 4. LIJOX Adapter 0.152.2:1
+## Step 4. LIJOX Adapter 0.160.0:0
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
-   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.152.2_1
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.160.0_0
 
 2. Check the file.
 
@@ -71,7 +73,7 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
    ```
    The answer must read:
    ```
-   35267187d3f54f199984c2d3aecc86dfc694ab9cc1c5a450164386edd680fc5c
+   16564e2486fc9e4cabf0b1730db1927360fba8a8bb0b1c25838e881e2f6e94c6
    ```
 
 3. StartOS → **Sideload** → choose the file → confirm.
@@ -82,13 +84,18 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
 
 2. The adapter's **Logs** hold three lines that contain these words. Other lines stand between them.
    ```
-   LIJOX Adapter v0.152.2
+   LIJOX Adapter v0.160.0
    ```
    ```
    lijox-offers 0.4.2
    ```
    ```
    async payments are ON here
+   ```
+
+3. Merges: the **Logs** hold a line that begins with these words. If you turned merges off, it begins `[MERGE] new merges OFF` instead.
+   ```
+   [MERGE] offered
    ```
 
 **If "Async payments" is red.** Your LND is older than `0.21.8-beta:8.2`. Do Step 2, then restart the LIJOX Adapter. Until then async payments do nothing. Nothing is lost.
@@ -116,6 +123,27 @@ Nothing to do in this step unless you want one of these off. They are in LIJOX A
 To turn one off: set its switch to Off and Save. The adapter restarts by itself. Each switch needs the one above it: with one off, the ones below it do nothing. Nothing that was paid is affected.
 
 One thing to know about backups: the helper's own file is not in the StartOS backup. After a restore, each wallet hands its offer over again by itself the next time it opens.
+
+## Step 7. Merges and whole payments: what is on, what is off
+
+They are in LIJOX Adapter → **Actions** → **Settings** → **Merges and whole payments**. Nothing to do unless you want one changed.
+
+1. **Merge a wallet's channels into one.** ON.
+   A wallet with two or more channels with you can make them into one. The wallet pays you out of the channels that will close. You pay the same amount, less the fee, back to it on the same payment hash, through the one channel that stays. The wallet then closes the others. You collect only once the wallet has taken your payment: neither side can end with both.
+   The fee the wallet pays you: the mining fee of each close of a channel you opened, your merge fee, and, for a new channel, your listed opening fee.
+
+2. **A merge may open a new channel.** ON.
+   When none of the wallet's channels has the room, you open one new channel for the merge. Off: a merge goes only into a channel the wallet already has.
+
+3. **Merge fee.** Empty, which is 0 sats.
+   Your own fee for a merge, in sats.
+
+4. **Pay a recipient whole for a wallet.** OFF.
+   Some recipients take a Lightning payment only in one piece. When a wallet's payment would have to go in shards, you pay the recipient in one piece, and the wallet pays you the amount plus the route's fee and your own routing fee, on the same payment hash. You can collect only by paying the recipient. Turn it on if you want to offer it.
+
+To change one: set it and Save. The adapter restarts by itself. Off stops new ones only: a merge or a whole payment under way runs to its end.
+
+Not seen by the makers: this version installed on a StartOS server. A merge has been run once against LND on another kind of server. A recipient paid whole has not been run against a real point-of-sale terminal.
 
 ## From now on
 
@@ -149,8 +177,8 @@ Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
 shasum -a 256 lijox-adapter_aarch64.s9pk
 ```
 
-For LIJOX Adapter 0.152.2:1 it must read:
+For LIJOX Adapter 0.160.0:0 it must read:
 
 ```
-eb20bdf5e4fc40d41c86fde2a9026fcf0ee791b489656262ba3b8a70fa9231b7
+7a14ca2b8db0a7db9ed4e56600790321543ab325dee68b2097913385f449089f
 ```

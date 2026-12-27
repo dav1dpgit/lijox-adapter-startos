@@ -1,6 +1,6 @@
 # LIJOX on your Start9: New install
 
-Card of 2026-12-12 · LIJOX Adapter 0.152.2:1 · LND (Terminus): the newest release on its page, 0.21.8-beta:10.3 or higher
+Card of 2026-12-26 · LIJOX Adapter 0.160.0:0 · LND (Terminus): the newest release on its page, 0.21.8-beta:10.3 or higher
 
 For a Start9 server that has never run LIJOX. You do this once.
 
@@ -103,7 +103,7 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
 ## Step 3. The LIJOX Adapter
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
-   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.152.2_1
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.160.0_0
 
 2. Check the file.
 
@@ -117,7 +117,7 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
    ```
    The answer must read:
    ```
-   35267187d3f54f199984c2d3aecc86dfc694ab9cc1c5a450164386edd680fc5c
+   16564e2486fc9e4cabf0b1730db1927360fba8a8bb0b1c25838e881e2f6e94c6
    ```
 
 3. StartOS → **Sideload** → choose the file → confirm.
@@ -171,6 +171,27 @@ To turn one off: set its switch to Off and Save. Each switch needs the one above
 
 The helper's own file is not in the StartOS backup. After a restore, each wallet hands its offer over again by itself the next time it opens.
 
+## Merges and whole payments: what is on, what is off
+
+They are in LIJOX Adapter → **Actions** → **Settings** → **Merges and whole payments**. Nothing to do unless you want one changed.
+
+1. **Merge a wallet's channels into one.** ON.
+   A wallet with two or more channels with you can make them into one. The wallet pays you out of the channels that will close. You pay the same amount, less the fee, back to it on the same payment hash, through the one channel that stays. The wallet then closes the others. You collect only once the wallet has taken your payment: neither side can end with both.
+   The fee the wallet pays you: the mining fee of each close of a channel you opened, your merge fee, and, for a new channel, your listed opening fee.
+
+2. **A merge may open a new channel.** ON.
+   When none of the wallet's channels has the room, you open one new channel for the merge. Off: a merge goes only into a channel the wallet already has.
+
+3. **Merge fee.** Empty, which is 0 sats.
+   Your own fee for a merge, in sats.
+
+4. **Pay a recipient whole for a wallet.** OFF.
+   Some recipients take a Lightning payment only in one piece. When a wallet's payment would have to go in shards, you pay the recipient in one piece, and the wallet pays you the amount plus the route's fee and your own routing fee, on the same payment hash. You can collect only by paying the recipient. Turn it on if you want to offer it.
+
+To change one: set it and Save. The adapter restarts by itself. Off stops new ones only: a merge or a whole payment under way runs to its end.
+
+Not seen by the makers: this version installed on a StartOS server. A merge has been run once against LND on another kind of server. A recipient paid whole has not been run against a real point-of-sale terminal.
+
 ## Your terms
 
 LIJOX Adapter → Settings → **Fees**, **Limits**, **Lease and holds**. An empty number is the adapter's own default. Set your own when you are ready.
@@ -208,8 +229,8 @@ Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
 shasum -a 256 lijox-adapter_aarch64.s9pk
 ```
 
-For LIJOX Adapter 0.152.2:1 it must read:
+For LIJOX Adapter 0.160.0:0 it must read:
 
 ```
-eb20bdf5e4fc40d41c86fde2a9026fcf0ee791b489656262ba3b8a70fa9231b7
+7a14ca2b8db0a7db9ed4e56600790321543ab325dee68b2097913385f449089f
 ```
