@@ -1,12 +1,14 @@
 # LIJOX on your Start9: Update
 
-Card of 2026-12-26 · LIJOX Adapter 0.160.0:0 · LND (Terminus) 0.21.8-beta:10.3 or higher
+Card of 2026-12-29 · LIJOX Adapter 0.163.0:0 · LND (Terminus) 0.21.8-beta:10.3 or higher
 
 For a server that already runs LND (Terminus) and the LIJOX Adapter. Your settings, channels and funds stay.
 
 **Install this update soon.** It closes a way a provider could lose a payment: a Lightning payment that waited for a wallet could be refunded to the payer while your server still paid the wallet. Every adapter version before 0.152.2:0 has it. Nothing to set.
 
-**New on 2026-12-26: LIJOX Adapter 0.160.0:0.** If you did this card before, do Step 4 and Step 5 again, and nothing else. It brings eight releases of the adapter in one step. Two things change by themselves: wallets can merge their channels with you into one (ON; Step 7 says what that is and how to turn it off), and the lease period, if you left it empty, is 180 days and no longer 60 (the lease is still off unless you turned it on). One thing is new and OFF until you turn it on: paying a recipient whole (Step 7). Also in it: a shop's Register shows the payer's own fiat figure, and a changed amount replaces the first unpaid request. It asks no new permission of LND.
+**New on 2026-12-29: LIJOX Adapter 0.163.0:0.** If you did this card before, do Step 4 and Step 5 again, and nothing else. Three things change by themselves. First, providers check each other: every 10 minutes your server asks every other listed provider whether it answers, and publishes what it saw, signed (ON; Step 8 says what that is and how to turn it off). Wallets show the sum of what the providers saw as each provider's uptime. Second, your record on the registry now states your terms, signed with your node's key: the percent part of your opening fee, your opening fee by the number of channels you opened for a wallet, the days of silence after which you close a wallet's channel, and your smallest channel. They are read from the settings you already have. Third, the confirmations you state for a channel a wallet funds follow LND's own rule: 1 on LND 0.21 for the usual sizes (it said 3 to 6). It asks no new permission of LND.
+
+**Since 2026-12-26: LIJOX Adapter 0.160.0:0.** It brought eight releases of the adapter in one step. Two things changed by themselves: wallets can merge their channels with you into one (ON; Step 7 says what that is and how to turn it off), and the lease period, if you left it empty, is 180 days and no longer 60 (the lease is still off unless you turned it on). One thing is new and OFF until you turn it on: paying a recipient whole (Step 7). Also in it: a shop's Register shows the payer's own fiat figure, and a changed amount replaces the first unpaid request. It asks no new permission of LND.
 
 **Since 2026-12-12: LND (Terminus) 0.21.8-beta:10.3.** If your LND is older than 10.3, do Step 2 as well, before Step 4. On an older LND, a payment that waits at your server for a closed payee came back to the payer when the paying wallet was closed at the moment the payee opened. With 10.3 it goes through. On an LND older than 10.3 the adapter keeps the hold off, and the health line "Held payments" is red and says so.
 
@@ -56,10 +58,10 @@ Skip this step if it already reads `10`.
 
 LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set it to `10`. Save. LND restarts by itself. Wait until it shows Running.
 
-## Step 4. LIJOX Adapter 0.160.0:0
+## Step 4. LIJOX Adapter 0.163.0:0
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
-   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.160.0_0
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.163.0_0
 
 2. Check the file.
 
@@ -73,7 +75,7 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
    ```
    The answer must read:
    ```
-   16564e2486fc9e4cabf0b1730db1927360fba8a8bb0b1c25838e881e2f6e94c6
+   987855d7b6fc1f816ebcfc2565ea4f937a5b783875cc547191b4abcb95786e6e
    ```
 
 3. StartOS → **Sideload** → choose the file → confirm.
@@ -84,7 +86,7 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
 
 2. The adapter's **Logs** hold three lines that contain these words. Other lines stand between them.
    ```
-   LIJOX Adapter v0.160.0
+   LIJOX Adapter v0.163.0
    ```
    ```
    lijox-offers 0.4.2
@@ -96,6 +98,11 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
 3. Merges: the **Logs** hold a line that begins with these words. If you turned merges off, it begins `[MERGE] new merges OFF` instead.
    ```
    [MERGE] offered
+   ```
+
+4. Providers check each other: the **Logs** hold a line that begins with these words. If you turned it off, it reads `[Uptime] providers check each other: switched off` instead. About two minutes after the start, a line `[Uptime] asked …` follows, and one more every 10 minutes.
+   ```
+   [Uptime] providers check each other: on
    ```
 
 **If "Async payments" is red.** Your LND is older than `0.21.8-beta:8.2`. Do Step 2, then restart the LIJOX Adapter. Until then async payments do nothing. Nothing is lost.
@@ -145,6 +152,18 @@ To change one: set it and Save. The adapter restarts by itself. Off stops new on
 
 Not seen by the makers: this version installed on a StartOS server. A merge has been run once against LND on another kind of server. A recipient paid whole has not been run against a real point-of-sale terminal.
 
+## Step 8. Providers check each other: what is on
+
+It is in LIJOX Adapter → **Actions** → **Settings** → **Advanced**: **Check the other providers**. ON. Nothing to do unless you want it off.
+
+Every 10 minutes your server asks every other provider on the registry's list two things: does its web address answer, and does its Lightning address take a connection. It keeps a count per provider per day for 30 days, and publishes the counts, signed with your node's key, at `/v1/uptime-report` on your public address. A registry adds up what the providers saw of each other. A wallet shows that as each provider's uptime, with how many providers measured it. Your own word about yourself is never used.
+
+A check counts only when something that is certainly not your own server answered in the same round. So when your own line is down, the others are not marked as down.
+
+What it costs: one small web request to each other provider and one connection opened and closed, every 10 minutes. Off: you measure nobody. The others still measure you.
+
+Not seen by the makers: this version installed on a StartOS server. Providers checking each other has run on two providers of another kind of server, with a registry taking both signed reports.
+
 ## From now on
 
 Do not take Start9's LND update when it shows under **Updates**. It puts the unpatched LND back. Nothing is lost, but the adapter's "LND (Terminus)" and "Async payments" lines turn red, new wallet channels fail, and async payments stop.
@@ -177,8 +196,8 @@ Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
 shasum -a 256 lijox-adapter_aarch64.s9pk
 ```
 
-For LIJOX Adapter 0.160.0:0 it must read:
+For LIJOX Adapter 0.163.0:0 it must read:
 
 ```
-7a14ca2b8db0a7db9ed4e56600790321543ab325dee68b2097913385f449089f
+e9b30acbf692df9b48a4f2134f2c8f9407cf33a7916c884b4f9b5a77ceaf8098
 ```

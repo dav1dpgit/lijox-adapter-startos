@@ -1,6 +1,6 @@
 # LIJOX on your Start9: New install
 
-Card of 2026-12-26 · LIJOX Adapter 0.160.0:0 · LND (Terminus): the newest release on its page, 0.21.8-beta:10.3 or higher
+Card of 2026-12-29 · LIJOX Adapter 0.163.0:0 · LND (Terminus): the newest release on its page, 0.21.8-beta:10.3 or higher
 
 For a Start9 server that has never run LIJOX. You do this once.
 
@@ -103,7 +103,7 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
 ## Step 3. The LIJOX Adapter
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
-   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.160.0_0
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.163.0_0
 
 2. Check the file.
 
@@ -117,7 +117,7 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
    ```
    The answer must read:
    ```
-   16564e2486fc9e4cabf0b1730db1927360fba8a8bb0b1c25838e881e2f6e94c6
+   987855d7b6fc1f816ebcfc2565ea4f937a5b783875cc547191b4abcb95786e6e
    ```
 
 3. StartOS → **Sideload** → choose the file → confirm.
@@ -192,9 +192,23 @@ To change one: set it and Save. The adapter restarts by itself. Off stops new on
 
 Not seen by the makers: this version installed on a StartOS server. A merge has been run once against LND on another kind of server. A recipient paid whole has not been run against a real point-of-sale terminal.
 
+## Providers check each other: what is on
+
+It is in LIJOX Adapter → **Actions** → **Settings** → **Advanced**: **Check the other providers**. ON. Nothing to do unless you want it off.
+
+Every 10 minutes your server asks every other provider on the registry's list two things: does its web address answer, and does its Lightning address take a connection. It keeps a count per provider per day for 30 days, and publishes the counts, signed with your node's key, at `/v1/uptime-report` on your public address. A registry adds up what the providers saw of each other. A wallet shows that as each provider's uptime, with how many providers measured it. Your own word about yourself is never used.
+
+A check counts only when something that is certainly not your own server answered in the same round. So when your own line is down, the others are not marked as down.
+
+What it costs: one small web request to each other provider and one connection opened and closed, every 10 minutes. Off: you measure nobody. The others still measure you.
+
+Not seen by the makers: this version installed on a StartOS server. Providers checking each other has run on two providers of another kind of server, with a registry taking both signed reports.
+
 ## Your terms
 
 LIJOX Adapter → Settings → **Fees**, **Limits**, **Lease and holds**. An empty number is the adapter's own default. Set your own when you are ready.
+
+Your record on the registry states your terms, signed with your node's key: the percent part of your opening fee, your opening fee by the number of channels you opened for a wallet, the days of silence after which you close a wallet's channel (0: you close none), and your smallest channel. Wallets show them on your provider card.
 
 ## While you serve wallets
 
@@ -229,8 +243,8 @@ Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
 shasum -a 256 lijox-adapter_aarch64.s9pk
 ```
 
-For LIJOX Adapter 0.160.0:0 it must read:
+For LIJOX Adapter 0.163.0:0 it must read:
 
 ```
-7a14ca2b8db0a7db9ed4e56600790321543ab325dee68b2097913385f449089f
+e9b30acbf692df9b48a4f2134f2c8f9407cf33a7916c884b4f9b5a77ceaf8098
 ```
