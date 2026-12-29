@@ -84,6 +84,9 @@ const shape = z.looseObject({
 
   // advanced
   restCertificateCheck: z.boolean().catch(true),
+  // providers check each other (0.163.0:0) — a store written by an earlier version has no such value: the checks
+  // are then ON, the adapter's own default since 0.163.0
+  uptimeWatch: z.boolean().catch(true),
 })
 
 export const storeJson = FileHelper.json(

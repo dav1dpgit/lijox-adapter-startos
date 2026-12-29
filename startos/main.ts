@@ -226,6 +226,9 @@ export const main = sdk.setupMain(async ({ effects }) => {
     MERGE_FEE_SATS: opt(s.mergeFeeSats),
     WHOLE_ENABLED: s.wholeEnabled ? 'true' : 'false',
 
+    // providers check each other (adapter 0.163.0): on unless the provider turns it off in Settings, Advanced
+    UPTIME_WATCH: s.uptimeWatch ? '1' : '0',
+
     // Mix pools (Tatara); LND's own limits are read from its lnd.conf
     TATARA_ENABLED: s.tataraEnabled ? 'true' : 'false',
     TATARA_SIZES: s.tataraSizes || undefined,

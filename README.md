@@ -9,13 +9,20 @@ Start9's LND package with three patches. The first opens the zero-conf channels 
 ask for; the second, from `0.21.8-beta:8.2`, passes the two async payments messages of BOLT 12; the third, from
 `0.21.8-beta:10.3`, sends a held payment on when it is let go while the paying wallet is closed.
 
-**Status: running on an operator's server since 2026-11-19.** Current version: **`0.160.0:0`** (adapter
-`v0.160.0`, with the [offers helper](https://github.com/dav1dpgit/lijox-lnd-offers) `v0.4.2` inside). **Update to
-`0.160.0:0` from any older version.** It brings the adapter's releases 0.153.0 to 0.160.0 in one step and four new
+**Status: running on an operator's server since 2026-11-19.** Current version: **`0.163.0:0`** (adapter
+`v0.163.0`, with the [offers helper](https://github.com/dav1dpgit/lijox-lnd-offers) `v0.4.2` inside). **Update to
+`0.163.0:0` from any older version.** It brings the adapter's releases 0.161.0 to 0.163.0 in one step. First,
+providers check each other: every 10 minutes the provider asks every other listed provider whether it answers,
+and publishes its signed counts; a registry adds up what the providers saw of each other, and wallets show that as
+each provider's uptime. One new setting, *Settings → Advanced → Check the other providers* (on unless turned off).
+Second, the provider's terms are stated on its registry record, signed: the percent part of the opening fee, the
+opening fee by the number of channels opened for a wallet, the days of silence before a channel is closed, and the
+smallest channel. Third, the confirmations stated for a channel a wallet funds follow LND's own rule (1 on LND
+0.21 for the usual sizes; it said 3 to 6). No new permission is asked of LND. Not seen by the makers: an install of
+`0.163.0:0` on a StartOS server. `0.160.0:0` brought the adapter's releases 0.153.0 to 0.160.0 in one step and four
 settings under *Settings → Merges and whole payments*: merges (on unless turned off), whether a merge may open a
-new channel (on), the merge fee (0 unless set), and paying a recipient whole (off unless turned on). The lease
-period left empty is now 180 days (it was 60); a period the operator set is kept. No new permission is asked of
-LND. Not seen by the makers: an install of `0.160.0:0` on a StartOS server. `0.152.2:1` was `0.152.2:0` with one
+new channel (on), the merge fee (0 unless set), and paying a recipient whole (off unless turned on); the lease
+period left empty became 180 days (it was 60), and a period the operator set is kept. `0.152.2:1` was `0.152.2:0` with one
 change in the package, and the same adapter and
 helper: the third BOLT 12 switch, the hold, now needs LND (Terminus) `0.21.8-beta:10.3` or later. An older LND sends
 a held payment back to the payer when the payee's wallet opens while the paying wallet is closed: the payee is woken
@@ -83,9 +90,18 @@ is the text StartOS shows on the service's page.
   *Pay a recipient whole for a wallet* (off unless turned on): for a recipient that takes a payment only in one
   piece, the provider pays it in one piece and collects from the wallet on the same payment hash; it can collect
   only by paying the recipient. NWC is off in this package.
+- **Providers check each other** (from `0.163.0:0`). One setting, *Settings → Advanced → Check the other providers*
+  (on unless turned off). Every 10 minutes the provider asks every other provider on the registry's list two
+  things: does its web address answer, and does its Lightning address take a connection. It keeps a count per
+  provider per day for 30 days and publishes the counts, signed with the node's key, at `/v1/uptime-report` on its
+  public address. A registry adds up what the providers saw of each other; the provider's own word about itself is
+  never used. A run counts only when something that is certainly not this server answered in it, so the
+  provider's own line being down does not mark the others as down. Off: the provider measures nobody; it is still
+  measured by the others. The counts are kept in the adapter's data folder.
 - **Made at install, never typed**: the route token, the console's TOTP secret, the wake-push key pair.
 - **Interfaces**: API (7000), WebSocket (7001), Console (7004, TOTP login — keep it on the local network).
-- **What it reaches out to**: LND on the same server; the LIJOX registries set; a price feed; wallet vendors' push
+- **What it reaches out to**: LND on the same server; the LIJOX registries set; the other listed providers' public
+  addresses, every 10 minutes while *Check the other providers* is on; a price feed; wallet vendors' push
   services; Cloudflare when the tunnel is on. No telemetry, no update checks.
 
 ## Build

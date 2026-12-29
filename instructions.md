@@ -62,6 +62,19 @@ Settings, "Merges and whole payments". Each is your own choice.
    you the amount plus the route's fee and your own routing fee, on the same payment hash. You can collect only by
    paying the recipient.
 
+## Providers check each other
+
+Settings, "Advanced": **Check the other providers** (on unless you turn it off).
+
+Every 10 minutes your provider asks every other provider on the registry's list two things: does its web address
+answer, and does its Lightning address take a connection. It keeps a count per provider per day for 30 days and
+publishes the counts, signed with your node's key, at `/v1/uptime-report` on your public address. A registry adds up
+what the providers saw of each other, and a wallet shows that as each provider's uptime, with how many providers
+measured. Your own word about yourself is never used.
+
+A run counts only when something that is certainly not your own server answered in it. So when your own line is down,
+the others are not marked as down. Off: you measure nobody. You are still measured by the others.
+
 ## Stay online
 
 While this server is off, its wallets cannot pay or be paid, and after 24 hours the LIJOX registry marks it stale. Do
@@ -74,6 +87,7 @@ report: channels, wallets served, balances, the lease, PL. Settings are changed 
 
 ## What it reaches out to
 
-LND on this server; the LIJOX registries you set (registration every 6 hours); the price feed while wallets ask for
-rates; the wallet vendors' push services when it wakes a sleeping wallet; Cloudflare, when the tunnel is on. No
-telemetry, no update checks.
+LND on this server; the LIJOX registries you set (registration every 6 hours, and the provider list every 10 minutes
+while "Check the other providers" is on); the other listed providers' public addresses, every 10 minutes while that
+switch is on; the price feed while wallets ask for rates; the wallet vendors' push services when it wakes a sleeping
+wallet; Cloudflare, when the tunnel is on. No telemetry, no update checks.

@@ -531,6 +531,13 @@ const buildSpec = (balance: string) =>
           ),
           default: true,
         }),
+        uptimeWatch: Value.toggle({
+          name: i18n('Check the other providers'),
+          description: i18n(
+            'Every 10 minutes this provider asks every other provider on the registry’s list whether its web address answers and its Lightning address takes a connection, and publishes its counts, signed with the node’s key, at /v1/uptime-report on its public address. A registry adds up what the providers saw of each other, and wallets show that as each provider’s uptime. Off: this provider measures nobody. It is still measured by the others.',
+          ),
+          default: true,
+        }),
       }),
     ),
   })
@@ -619,7 +626,10 @@ export const settings = sdk.Action.withInput(
         mergeFeeSats: s?.mergeFeeSats ?? null,
         wholeEnabled: s?.wholeEnabled ?? false,
       },
-      advanced: { restCertificateCheck: s?.restCertificateCheck ?? true },
+      advanced: {
+        restCertificateCheck: s?.restCertificateCheck ?? true,
+        uptimeWatch: s?.uptimeWatch ?? true,
+      },
     }
   },
 
@@ -723,6 +733,7 @@ export const settings = sdk.Action.withInput(
       mergeFeeSats: input.merges.mergeFeeSats,
       wholeEnabled: input.merges.wholeEnabled,
       restCertificateCheck: input.advanced.restCertificateCheck,
+      uptimeWatch: input.advanced.uptimeWatch,
     })
   },
 )
