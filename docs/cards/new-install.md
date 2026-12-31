@@ -1,6 +1,6 @@
 # LIJOX on your Start9: New install
 
-Card of 2026-12-29 · LIJOX Adapter 0.163.0:0 · LND (Terminus): the newest release on its page, 0.21.8-beta:10.3 or higher
+Card of 2026-12-31 · LIJOX Adapter 0.163.0:0 · LND (Terminus): the newest release on its page, 0.21.8-beta:10.3 or higher
 
 For a Start9 server that has never run LIJOX. You do this once.
 
@@ -35,7 +35,7 @@ This replaces LND's program with a patched one. Your channels, your funds and th
 3. Open the releases page and download `lnd_x86_64.s9pk`:
    https://github.com/dav1dpgit/lnd-startos-terminus/releases/latest
 
-   It installs over Start9's LND of the same number or a lower one. If your LND shows a higher number than this page, wait an hour and look again.
+   It installs over Start9's LND of the same number or a lower one. If your LND shows a higher 0.21.8 number than this page, wait an hour and look again. If your LND is 0.22 or higher, stop here: no LND (Terminus) is published for it yet.
 
 4. Check the file. Run one of these in the folder with the file.
 
@@ -59,7 +59,7 @@ This replaces LND's program with a patched one. Your channels, your funds and th
 
 8. Check your channels are active. If you run BTCPay, make a small Lightning invoice and pay it.
 
-**From now on.** Do not take Start9's LND update when it shows under **Updates**. It puts the unpatched LND back. Nothing is lost, but the adapter's "LND (Terminus)" and "Async payments" lines turn red, new wallet channels fail, and async payments stop. After each Start9 LND release, a matching LND (Terminus) is published by itself on the releases page, normally within the hour. Install that one.
+**From now on.** Do not take Start9's LND update when it shows under **Updates**. It puts the unpatched LND back. Nothing is lost, but the adapter's "LND (Terminus)" and "Async payments" lines turn red, new wallet channels fail, and async payments stop. After a Start9 LND release that stays on LND 0.21.8, a matching LND (Terminus) is published by itself on the releases page, normally within the hour. Install that one. For LND 0.22 or higher none is published yet: stay on 0.21.8.
 
 **Way back, Step 1.** If LND does not start, or an app that uses it stops working:
 

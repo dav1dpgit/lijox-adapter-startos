@@ -1,6 +1,6 @@
 # LIJOX on your Start9: Update
 
-Card of 2026-12-29 · LIJOX Adapter 0.163.0:0 · LND (Terminus) 0.21.8-beta:10.3 or higher
+Card of 2026-12-31 · LIJOX Adapter 0.163.0:0 · LND (Terminus) 0.21.8-beta:10.3 or higher
 
 For a server that already runs LND (Terminus) and the LIJOX Adapter. Your settings, channels and funds stay.
 
@@ -168,7 +168,7 @@ Not seen by the makers: this version installed on a StartOS server. Providers ch
 
 Do not take Start9's LND update when it shows under **Updates**. It puts the unpatched LND back. Nothing is lost, but the adapter's "LND (Terminus)" and "Async payments" lines turn red, new wallet channels fail, and async payments stop.
 
-After each Start9 LND release, a matching LND (Terminus) is published by itself on the releases page, normally within the hour. Install that one, with Step 2.
+After a Start9 LND release that stays on LND 0.21.8, a matching LND (Terminus) is published by itself on the releases page, normally within the hour. Install that one, with Step 2. For LND 0.22 or higher none is published yet: stay on 0.21.8.
 
 ---
 
