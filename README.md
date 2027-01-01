@@ -9,17 +9,26 @@ Start9's LND package with three patches. The first opens the zero-conf channels 
 ask for; the second, from `0.21.8-beta:8.2`, passes the two async payments messages of BOLT 12; the third, from
 `0.21.8-beta:10.3`, sends a held payment on when it is let go while the paying wallet is closed.
 
-**Status: running on an operator's server since 2026-11-19.** Current version: **`0.163.0:0`** (adapter
-`v0.163.0`, with the [offers helper](https://github.com/dav1dpgit/lijox-lnd-offers) `v0.4.2` inside). **Update to
-`0.163.0:0` from any older version.** It brings the adapter's releases 0.161.0 to 0.163.0 in one step. First,
+**Status: running on an operator's server since 2026-11-19.** Current version: **`0.163.2:0`** (adapter
+`v0.163.2`, with the [offers helper](https://github.com/dav1dpgit/lijox-lnd-offers) `v0.4.2` inside). **Update to
+`0.163.2:0` now, from any older version: it closes two ways a provider loses sats.** Stop the adapter until it is
+installed ([Update](docs/cards/update.md)). First, a Push Key could be cancelled by its sender while the same key
+was being paid out by the provider: the provider paid, and the payment it should have collected went back to the
+sender. This was used against a provider on 2026-12-31. With it, a Lightning address of a wallet that was open and
+set to Payment holding "Off" was paid while the payer's payment was sent back. Second, where the provider holds a
+payer's payment and pays the wallet itself (a first payment that opens a channel, a payment replayed to a wallet
+that was away), a wallet that answered very late could be paid while the payer had its sats back. Every earlier
+version has all of these. Nothing to set; no new permission is asked of LND. To see whether the first was used on
+a server, read the adapter's Logs: a line with the words `OUTER SETTLE FAILED` is a payment the server made and
+could not collect. Not seen by the makers: an install of `0.163.2:0` on a StartOS server. `0.163.0:0` brought the
+adapter's releases 0.161.0 to 0.163.0 in one step. First,
 providers check each other: every 10 minutes the provider asks every other listed provider whether it answers,
 and publishes its signed counts; a registry adds up what the providers saw of each other, and wallets show that as
 each provider's uptime. One new setting, *Settings → Advanced → Check the other providers* (on unless turned off).
 Second, the provider's terms are stated on its registry record, signed: the percent part of the opening fee, the
 opening fee by the number of channels opened for a wallet, the days of silence before a channel is closed, and the
 smallest channel. Third, the confirmations stated for a channel a wallet funds follow LND's own rule (1 on LND
-0.21 for the usual sizes; it said 3 to 6). No new permission is asked of LND. Not seen by the makers: an install of
-`0.163.0:0` on a StartOS server. `0.160.0:0` brought the adapter's releases 0.153.0 to 0.160.0 in one step and four
+0.21 for the usual sizes; it said 3 to 6). `0.160.0:0` brought the adapter's releases 0.153.0 to 0.160.0 in one step and four
 settings under *Settings → Merges and whole payments*: merges (on unless turned off), whether a merge may open a
 new channel (on), the merge fee (0 unless set), and paying a recipient whole (off unless turned on); the lease
 period left empty became 180 days (it was 60), and a period the operator set is kept. `0.152.2:1` was `0.152.2:0` with one
