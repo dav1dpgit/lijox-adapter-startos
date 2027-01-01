@@ -6,8 +6,8 @@
 # the list and the line); the build stops when any file at the commit differs from the list. The commit is fetched, not
 # a tag: a tag can be moved. OFFERS_VERSION, OFFERS_COMMIT and offers-release.sha256 (scripts/pin-offers.sh) are the
 # same for the offers helper.
-ARG ADAPTER_VERSION=v0.163.2
-ARG ADAPTER_COMMIT=c1ca954f583f68a58a5bafe20ad8a626e689fa67
+ARG ADAPTER_VERSION=v0.163.4
+ARG ADAPTER_COMMIT=f093a481d75b676dc2e56705a11231b8714c85a2
 ARG OFFERS_VERSION=v0.4.2
 ARG OFFERS_COMMIT=b90b9f4688ea9ee96e3af633713a0ccac868e59e
 ARG CLOUDFLARED_VERSION=2026.10.0
