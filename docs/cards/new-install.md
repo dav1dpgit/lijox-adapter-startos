@@ -1,6 +1,6 @@
 # LIJOX on your Start9: New install
 
-Card of 2027-01-01 · LIJOX Adapter 0.163.2:0 · LND (Terminus): the newest release on its page, 0.21.8-beta:10.3 or higher
+Card of 2027-01-01 · LIJOX Adapter 0.163.4:0 · LND (Terminus): the newest release on its page, 0.21.8-beta:10.3 or higher
 
 For a Start9 server that has never run LIJOX. You do this once.
 
@@ -103,7 +103,7 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
 ## Step 3. The LIJOX Adapter
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
-   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.163.2_0
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.163.4_0
 
 2. Check the file.
 
@@ -117,7 +117,7 @@ On Cloudflare's website: Zero Trust → Networks → Tunnels → **Create a tunn
    ```
    The answer must read:
    ```
-   da6966e81c4ae88143ed3d5f39e89a93581b5f1f7c840a4a23ef05eb9d291227
+   0376e5afda31d2e3060bc8971faa6ad6caedfeebf800e8378f437a65e890a20f
    ```
 
 3. StartOS → **Sideload** → choose the file → confirm.
@@ -243,8 +243,8 @@ Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
 shasum -a 256 lijox-adapter_aarch64.s9pk
 ```
 
-For LIJOX Adapter 0.163.2:0 it must read:
+For LIJOX Adapter 0.163.4:0 it must read:
 
 ```
-1b2986911051c0ab07c2ee44ec507d80c6ac620f0c9d409cb44a760934207e80
+12d7285fc77f5d4e4687277e31b7178f308c0d3c6c707dfe7e231cbbe288484d
 ```

@@ -1,6 +1,6 @@
 # LIJOX on your Start9: Update
 
-Card of 2027-01-01 · LIJOX Adapter 0.163.2:0 · LND (Terminus) 0.21.8-beta:10.3 or higher
+Card of 2027-01-01 · LIJOX Adapter 0.163.4:0 · LND (Terminus) 0.21.8-beta:10.3 or higher
 
 For a server that already runs LND (Terminus) and the LIJOX Adapter. Your settings, channels and funds stay.
 
@@ -11,8 +11,8 @@ Every adapter version before 0.163.2:0 has two faults. Through them your server 
 1. **Stop the adapter now.** StartOS → **Services** → **LIJOX Adapter** → **Stop**.
    While it is stopped, nobody can use the faults. Your wallets cannot pay or be paid through you until you start it again. LND keeps running. Your channels and funds stay as they are.
 
-2. **Install LIJOX Adapter 0.163.2:0.** Look at the version on the adapter's page in StartOS.
-   - It shows `0.163.0:0`: do Step 4 and Step 5, and nothing else.
+2. **Install LIJOX Adapter 0.163.4:0.** Look at the version on the adapter's page in StartOS.
+   - It shows `0.163.2:0` or `0.163.0:0`: do Step 4 and Step 5, and nothing else.
    - It shows an older version, or you are not sure: do every step of this card, in order. The adapter stays stopped until Step 4.
 
 3. **Read your Logs for the first fault.** Step 5, item 5.
@@ -23,6 +23,8 @@ What the two faults were:
 - **A wallet that answers very late (repaired in adapter 0.163.2).** In two cases your server holds a payer's payment and pays the wallet with a payment of its own: a first payment that opens a channel, and a payment sent again to a wallet that was away. A wallet that took your server's payment very late could be paid after the payer already had its sats back. No use of this fault has been seen.
 
 Nothing to set. It asks no new permission of LND.
+
+**Push Key is off in 0.163.4:0.** Your server makes no new Push Key, pays out no claim of one, and pays no Push Key out through another provider. A Push Key that is locked on your server goes back to its sender when its time ends or when the sender cancels it. There is no setting for it: it stays off until a later version turns it on. Everything else your provider does works as before.
 
 ## What else is in this card
 
@@ -80,10 +82,10 @@ Skip this step if it already reads `10`.
 
 LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set it to `10`. Save. LND restarts by itself. Wait until it shows Running.
 
-## Step 4. LIJOX Adapter 0.163.2:0
+## Step 4. LIJOX Adapter 0.163.4:0
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
-   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.163.2_0
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.163.4_0
 
 2. Check the file.
 
@@ -97,7 +99,7 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
    ```
    The answer must read:
    ```
-   da6966e81c4ae88143ed3d5f39e89a93581b5f1f7c840a4a23ef05eb9d291227
+   0376e5afda31d2e3060bc8971faa6ad6caedfeebf800e8378f437a65e890a20f
    ```
 
 3. StartOS → **Sideload** → choose the file → confirm.
@@ -106,11 +108,11 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
 
 ## Step 5. Check
 
-1. The adapter's page shows version `0.163.2:0`, and its health lines are green: API · LND link · LND (Terminus) · Offers helper · Async payments · Held payments · Cloudflare tunnel.
+1. The adapter's page shows version `0.163.4:0`, and its health lines are green: API · LND link · LND (Terminus) · Offers helper · Async payments · Held payments · Cloudflare tunnel.
 
 2. The adapter's **Logs** hold three lines that contain these words. Other lines stand between them.
    ```
-   LIJOX Adapter v0.163.2
+   LIJOX Adapter v0.163.4
    ```
    ```
    lijox-offers 0.4.2
@@ -134,6 +136,11 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
    OUTER SETTLE FAILED
    ```
    Each line with these words is one payment your server made and could not collect. Keep those lines. If there is none, the Logs you can see record no such payment.
+
+6. Push Key is off: about ten seconds after the start, the **Logs** hold a line that begins with these words.
+   ```
+   [PUSH-KEY] OFF on this provider
+   ```
 
 **If "Async payments" is red.** Your LND is older than `0.21.8-beta:8.2`. Do Step 2, then restart the LIJOX Adapter. Until then async payments do nothing. Nothing is lost.
 
@@ -226,8 +233,8 @@ Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
 shasum -a 256 lijox-adapter_aarch64.s9pk
 ```
 
-For LIJOX Adapter 0.163.2:0 it must read:
+For LIJOX Adapter 0.163.4:0 it must read:
 
 ```
-1b2986911051c0ab07c2ee44ec507d80c6ac620f0c9d409cb44a760934207e80
+12d7285fc77f5d4e4687277e31b7178f308c0d3c6c707dfe7e231cbbe288484d
 ```
