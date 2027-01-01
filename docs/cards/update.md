@@ -1,12 +1,34 @@
 # LIJOX on your Start9: Update
 
-Card of 2026-12-31 · LIJOX Adapter 0.163.0:0 · LND (Terminus) 0.21.8-beta:10.3 or higher
+Card of 2027-01-01 · LIJOX Adapter 0.163.2:0 · LND (Terminus) 0.21.8-beta:10.3 or higher
 
 For a server that already runs LND (Terminus) and the LIJOX Adapter. Your settings, channels and funds stay.
 
-**Install this update soon.** It closes a way a provider could lose a payment: a Lightning payment that waited for a wallet could be refunded to the payer while your server still paid the wallet. Every adapter version before 0.152.2:0 has it. Nothing to set.
+## Do this now
 
-**New on 2026-12-29: LIJOX Adapter 0.163.0:0.** If you did this card before, do Step 4 and Step 5 again, and nothing else. Three things change by themselves. First, providers check each other: every 10 minutes your server asks every other listed provider whether it answers, and publishes what it saw, signed (ON; Step 8 says what that is and how to turn it off). Wallets show the sum of what the providers saw as each provider's uptime. Second, your record on the registry now states your terms, signed with your node's key: the percent part of your opening fee, your opening fee by the number of channels you opened for a wallet, the days of silence after which you close a wallet's channel, and your smallest channel. They are read from the settings you already have. Third, the confirmations you state for a channel a wallet funds follow LND's own rule: 1 on LND 0.21 for the usual sizes (it said 3 to 6). It asks no new permission of LND.
+Every adapter version before 0.163.2:0 has two faults. Through them your server pays out sats and cannot collect them. The first fault was used against a provider on 2026-12-31.
+
+1. **Stop the adapter now.** StartOS → **Services** → **LIJOX Adapter** → **Stop**.
+   While it is stopped, nobody can use the faults. Your wallets cannot pay or be paid through you until you start it again. LND keeps running. Your channels and funds stay as they are.
+
+2. **Install LIJOX Adapter 0.163.2:0.** Look at the version on the adapter's page in StartOS.
+   - It shows `0.163.0:0`: do Step 4 and Step 5, and nothing else.
+   - It shows an older version, or you are not sure: do every step of this card, in order. The adapter stays stopped until Step 4.
+
+3. **Read your Logs for the first fault.** Step 5, item 5.
+
+What the two faults were:
+
+- **A Push Key paid out and cancelled at the same moment (repaired in adapter 0.163.1).** A sender locks sats under a Push Key. Whoever has the key claims the sats. The sender may cancel a key that nobody claimed. A sender could cancel its key while that same key was being paid out: your server paid the claimant, and the payment your server should have collected went back to the sender. In the same way, a payment to the Lightning address of a wallet that was open and set to Payment holding "Off" could be paid to the wallet while the payer's payment was sent back.
+- **A wallet that answers very late (repaired in adapter 0.163.2).** In two cases your server holds a payer's payment and pays the wallet with a payment of its own: a first payment that opens a channel, and a payment sent again to a wallet that was away. A wallet that took your server's payment very late could be paid after the payer already had its sats back. No use of this fault has been seen.
+
+Nothing to set. It asks no new permission of LND.
+
+## What else is in this card
+
+**Since 2026-12-11 (0.152.2:0):** it closed another way a provider could lose a payment: a Lightning payment that waited for a wallet could be refunded to the payer while your server still paid the wallet.
+
+**Since 2026-12-29: LIJOX Adapter 0.163.0:0.** Three things changed by themselves. First, providers check each other: every 10 minutes your server asks every other listed provider whether it answers, and publishes what it saw, signed (ON; Step 8 says what that is and how to turn it off). Wallets show the sum of what the providers saw as each provider's uptime. Second, your record on the registry now states your terms, signed with your node's key: the percent part of your opening fee, your opening fee by the number of channels you opened for a wallet, the days of silence after which you close a wallet's channel, and your smallest channel. They are read from the settings you already have. Third, the confirmations you state for a channel a wallet funds follow LND's own rule: 1 on LND 0.21 for the usual sizes (it said 3 to 6). It asks no new permission of LND.
 
 **Since 2026-12-26: LIJOX Adapter 0.160.0:0.** It brought eight releases of the adapter in one step. Two things changed by themselves: wallets can merge their channels with you into one (ON; Step 7 says what that is and how to turn it off), and the lease period, if you left it empty, is 180 days and no longer 60 (the lease is still off unless you turned it on). One thing is new and OFF until you turn it on: paying a recipient whole (Step 7). Also in it: a shop's Register shows the payer's own fiat figure, and a changed amount replaces the first unpaid request. It asks no new permission of LND.
 
@@ -58,10 +80,10 @@ Skip this step if it already reads `10`.
 
 LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set it to `10`. Save. LND restarts by itself. Wait until it shows Running.
 
-## Step 4. LIJOX Adapter 0.163.0:0
+## Step 4. LIJOX Adapter 0.163.2:0
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
-   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.163.0_0
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.163.2_0
 
 2. Check the file.
 
@@ -75,18 +97,20 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
    ```
    The answer must read:
    ```
-   987855d7b6fc1f816ebcfc2565ea4f937a5b783875cc547191b4abcb95786e6e
+   da6966e81c4ae88143ed3d5f39e89a93581b5f1f7c840a4a23ef05eb9d291227
    ```
 
 3. StartOS → **Sideload** → choose the file → confirm.
 
+4. If the adapter shows Stopped after the install, press **Start**.
+
 ## Step 5. Check
 
-1. The adapter's health lines are green: API · LND link · LND (Terminus) · Offers helper · Async payments · Held payments · Cloudflare tunnel.
+1. The adapter's page shows version `0.163.2:0`, and its health lines are green: API · LND link · LND (Terminus) · Offers helper · Async payments · Held payments · Cloudflare tunnel.
 
 2. The adapter's **Logs** hold three lines that contain these words. Other lines stand between them.
    ```
-   LIJOX Adapter v0.163.0
+   LIJOX Adapter v0.163.2
    ```
    ```
    lijox-offers 0.4.2
@@ -104,6 +128,12 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
    ```
    [Uptime] providers check each other: on
    ```
+
+5. Was the first fault used on your server? Look through the adapter's **Logs**, as far back as they go, for these words:
+   ```
+   OUTER SETTLE FAILED
+   ```
+   Each line with these words is one payment your server made and could not collect. Keep those lines. If there is none, the Logs you can see record no such payment.
 
 **If "Async payments" is red.** Your LND is older than `0.21.8-beta:8.2`. Do Step 2, then restart the LIJOX Adapter. Until then async payments do nothing. Nothing is lost.
 
@@ -196,8 +226,8 @@ Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
 shasum -a 256 lijox-adapter_aarch64.s9pk
 ```
 
-For LIJOX Adapter 0.163.0:0 it must read:
+For LIJOX Adapter 0.163.2:0 it must read:
 
 ```
-e9b30acbf692df9b48a4f2134f2c8f9407cf33a7916c884b4f9b5a77ceaf8098
+1b2986911051c0ab07c2ee44ec507d80c6ac620f0c9d409cb44a760934207e80
 ```
