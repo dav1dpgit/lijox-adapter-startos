@@ -10,6 +10,7 @@ import { v_0_152_2_1 } from './v0.152.2_1'
 import { v_0_160_0_0 } from './v0.160.0_0'
 import { v_0_163_0_0 } from './v0.163.0_0'
 import { v_0_163_2_0 } from './v0.163.2_0'
+import { v_0_163_4_0 } from './v0.163.4_0'
 
 export const versionGraph = VersionGraph.of({
   current,
@@ -24,5 +25,6 @@ export const versionGraph = VersionGraph.of({
     v_0_160_0_0,
     v_0_163_0_0,
     v_0_163_2_0,
+    v_0_163_4_0,
   ],
 })
