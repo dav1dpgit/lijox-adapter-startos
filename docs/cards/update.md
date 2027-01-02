@@ -1,23 +1,25 @@
 # LIJOX on your Start9: Update
 
-Card of 2027-01-01 · LIJOX Adapter 0.163.6:0 · LND (Terminus) 0.21.8-beta:10.3 or higher
+Card of 2027-01-01 · LIJOX Adapter 0.163.7:0 · LND (Terminus) 0.21.8-beta:10.3 or higher
 
 For a server that already runs LND (Terminus) and the LIJOX Adapter. Your settings, channels and funds stay.
 
 ## Do this now
 
-**Install LIJOX Adapter 0.163.6:0 now, over every older version. That includes `0.163.5:0`.**
+**Install LIJOX Adapter 0.163.7:0 now, over every older version. That includes `0.163.6:0`.**
 
 1. **Stop the adapter now.** StartOS → **Services** → **LIJOX Adapter** → **Stop**.
    While it is stopped, nobody can use the faults. Your wallets cannot pay or be paid through you until you start it again. LND keeps running. Your channels and funds stay as they are.
 
-2. **Install LIJOX Adapter 0.163.6:0.** Look at the version on the adapter's page in StartOS.
-   - It shows `0.163.5:0`, `0.163.4:0`, `0.163.2:0` or `0.163.0:0`: do Step 4 and Step 5, and nothing else.
+2. **Install LIJOX Adapter 0.163.7:0.** Look at the version on the adapter's page in StartOS.
+   - It shows `0.163.6:0`, `0.163.5:0`, `0.163.4:0`, `0.163.2:0` or `0.163.0:0`: do Step 4 and Step 5, and nothing else.
    - It shows an older version, or you are not sure: do every step of this card, in order. The adapter stays stopped until Step 4.
 
 3. **Read your Logs for the first fault.** Step 5, item 5.
 
-**Direct delivery is off in 0.163.6:0 (adapter 0.163.6).** A payment held for a wallet that was away is handed back to LND when the wallet is back, and LND passes the payer's own payment on over the wallet's channel. A payment in several parts always went this way. Your server does not pay such a wallet directly any more. There is no setting for it: it stays off until a later version turns it on. A payment held for a long time may be refused by the wallet when LND passes it on; it then goes back to the payer.
+**0.163.7:0 opens no channel for a payment (adapter 0.163.7).** A payment that needs a new channel is sent back to its payer. A wallet that has a channel with you is served as it was: it pays and is paid over its channel. A wallet that has no channel with you gets none from this version, and a wallet that asks what it can receive is told what its channels can take. Nothing to set. A later version opens channels again. Your server also gives LND one answer for each payment part, on the connection on which LND offered that part, and a payment held for a wallet that was away ends inside the blocks it has.
+
+**Direct delivery stays off (since 0.163.6:0, adapter 0.163.6).** A payment held for a wallet that was away is handed back to LND when the wallet is back, and LND passes the payer's own payment on over the wallet's channel. A payment in several parts always went this way. Your server does not pay such a wallet directly any more. There is no setting for it: it stays off until a later version turns it on. A payment held for a long time may be refused by the wallet when LND passes it on; it then goes back to the payer.
 
 **What 0.163.5:0 brought (adapter 0.163.5).** Where your server holds a payer's payment and pays the wallet with a payment of its own, it asks LND for the block height at every check while that payment is under way, and looks its own payment up by its hash on every page of LND's payment list. Nothing to set.
 
@@ -28,7 +30,7 @@ Every adapter version before 0.163.2:0 has two faults. Through them your server 
 
 Nothing to set. It asks no new permission of LND.
 
-**Push Key is off in 0.163.6:0, as since 0.163.4:0.** Your server makes no new Push Key, pays out no claim of one, and pays no Push Key out through another provider. A Push Key that is locked on your server goes back to its sender when its time ends or when the sender cancels it. There is no setting for it: it stays off until a later version turns it on. Everything else your provider does works as before.
+**Push Key is off in 0.163.7:0, as since 0.163.4:0.** Your server makes no new Push Key, pays out no claim of one, and pays no Push Key out through another provider. A Push Key that is locked on your server goes back to its sender when its time ends or when the sender cancels it. There is no setting for it: it stays off until a later version turns it on. Everything else your provider does works as before.
 
 ## What else is in this card
 
@@ -86,10 +88,10 @@ Skip this step if it already reads `10`.
 
 LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set it to `10`. Save. LND restarts by itself. Wait until it shows Running.
 
-## Step 4. LIJOX Adapter 0.163.6:0
+## Step 4. LIJOX Adapter 0.163.7:0
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
-   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.163.6_0
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.163.7_0
 
 2. Check the file.
 
@@ -103,7 +105,7 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
    ```
    The answer must read:
    ```
-   deaff2b4d36a3a2d97908fc73208dfff216ac51b64b808dabe55ac08a4f7c47b
+   7b28e958046a8213f52978abe542842a0a279d82bcd9d9e3677b8631fc517c10
    ```
 
 3. StartOS → **Sideload** → choose the file → confirm.
@@ -112,11 +114,11 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
 
 ## Step 5. Check
 
-1. The adapter's page shows version `0.163.6:0`, and its health lines are green: API · LND link · LND (Terminus) · Offers helper · Async payments · Held payments · Cloudflare tunnel.
+1. The adapter's page shows version `0.163.7:0`, and its health lines are green: API · LND link · LND (Terminus) · Offers helper · Async payments · Held payments · Cloudflare tunnel.
 
 2. The adapter's **Logs** hold three lines that contain these words. Other lines stand between them.
    ```
-   LIJOX Adapter v0.163.6
+   LIJOX Adapter v0.163.7
    ```
    ```
    lijox-offers 0.4.2
@@ -149,6 +151,11 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
 7. Direct delivery is off: about ten seconds after the start, the **Logs** hold a line that begins with these words.
    ```
    [B-10] direct delivery OFF on this provider
+   ```
+
+8. No channel for a payment: about ten seconds after the start, the **Logs** hold a line that begins with these words.
+   ```
+   [JIT] this release opens no channel for a payment
    ```
 
 **If "Async payments" is red.** Your LND is older than `0.21.8-beta:8.2`. Do Step 2, then restart the LIJOX Adapter. Until then async payments do nothing. Nothing is lost.
@@ -242,8 +249,8 @@ Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
 shasum -a 256 lijox-adapter_aarch64.s9pk
 ```
 
-For LIJOX Adapter 0.163.6:0 it must read:
+For LIJOX Adapter 0.163.7:0 it must read:
 
 ```
-e484364c8686a9de921c4fa39510a8f60ea23b5a95390dd86e073829f6fb58b3
+48ad01b21cbdcdfeacac411ad276b557705478d8ba2ad798d6d57c1476222bb1
 ```
