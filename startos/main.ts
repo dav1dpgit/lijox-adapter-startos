@@ -70,7 +70,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
     )
   }
 
-  // No anchors (DP, 2026-10-06): LND (Terminus) is a plain version just above Start9's (DP, 2026-10-23), so no version
+  // No anchors: LND (Terminus) is a plain version just above Start9's, so no version
   // rule can tell it from stock LND. The "LND (Terminus)" health check below reads LND's own version line instead.
 
   // LND on the internal network. Each address heals main with one restart when it changes or first appears

@@ -1,5 +1,5 @@
 # LIJOX Adapter for StartOS — the adapter at one commit of the PUBLIC adapter repo (an externally deployed package
-# builds from the public mirror — DP, 2026-10-27), the offers helper at one commit of ITS public repo, LND's lncli,
+# builds from the public mirror), the offers helper at one commit of ITS public repo, LND's lncli,
 # and cloudflared.
 #
 # ADAPTER_VERSION and ADAPTER_COMMIT must match the first line of adapter-release.sha256 (scripts/pin-adapter.sh writes
@@ -48,7 +48,7 @@ RUN head -1 /opt/adapter-release.sha256 | grep -qx "# ${ADAPTER_VERSION} ${ADAPT
 # the offers helper at the pinned commit, hash-checked: its four files, its package.json and its built core (one wasm
 # file, the same for both architectures). It installs no packages: it loads the adapter's two gRPC libraries from
 # /opt/lijox-adapter. It runs while "Wallets paid by BOLT 12 offer" is on in Settings (on unless the operator
-# turns it off — DP, 2026-12-10 20:46).
+# turns it off).
 FROM node:22-alpine AS offers
 ARG OFFERS_VERSION
 ARG OFFERS_COMMIT

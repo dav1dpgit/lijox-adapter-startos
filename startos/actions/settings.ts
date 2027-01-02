@@ -645,7 +645,7 @@ export const settings = sdk.Action.withInput(
     const m = input.mixPools
     if (m.tataraChannelPools && !m.tataraChannelSizes?.trim())
       throw new Error(i18n('Channel pools need their sizes.'))
-    // BOLT 12: the three switches are on unless the operator turns one off (DP, 2026-12-10 20:46). Each needs the
+    // BOLT 12: the three switches are on unless the operator turns one off. Each needs the
     // one above it: with a switch off, the ones below it do nothing (main.ts reads them that way), and they are
     // saved as the operator left them. Async payments need an LND that passes their two messages (LND (Terminus)
     // with the second patch — its version line reads "-terminus-2" or higher). A switch the operator had turned off

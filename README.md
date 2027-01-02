@@ -9,56 +9,32 @@ Start9's LND package with three patches. The first opens the zero-conf channels 
 ask for; the second, from `0.21.8-beta:8.2`, passes the two async payments messages of BOLT 12; the third, from
 `0.21.8-beta:10.3`, sends a held payment on when it is let go while the paying wallet is closed.
 
-**Status: running on an operator's server since 2026-11-19.** Current version: **`0.163.7:0`** (adapter
+**Status: running on an operator's server since 2026-11-19.** Current version: **`0.163.7:1`** (adapter
 `v0.163.7`, with the [offers helper](https://github.com/dav1dpgit/lijox-lnd-offers) `v0.4.2` inside). **Update to
-`0.163.7:0` now, from any older version, `0.163.6:0` included.** Stop the adapter until it is installed
-([Update](docs/cards/update.md)). This version opens no channel for a payment (adapter `0.163.7`): a payment that
-needs a new channel is sent back to its payer; a wallet that has a channel with the provider is served as it was; a
-wallet that has no channel with the provider gets none from this version. There is no setting for it in this
-package: a later version opens channels again. The provider gives LND one answer for each payment part, on the
-connection on which LND offered that part, and a payment held for a wallet that was away ends inside the blocks it
-has. Direct delivery stays off (since adapter `0.163.6`; from `0.163.7` the adapter follows no setting for it): a payment held for a wallet that
-was away is handed back to LND when the wallet is back, and LND passes the payer's own payment on over the wallet's
-channel; a payment in several parts always went this way. There is no setting for it in this package: it stays off
-until a later version turns it on. A payment held for a long time may be refused by the wallet when LND passes it on;
-it then goes back to the payer. What adapter `0.163.5` brought: where the provider holds a payer's payment while a
-payment of its own to the wallet is under way, it asks LND for the block height at every check and looks its own
-payment up by its hash, on every page of LND's payment list. Nothing to set. It carries what `0.163.4:0` brought: it
-closes two ways a provider loses sats, and Push Key is off in it. Push Key off means: the provider makes no new
-Push Key, pays out no claim of one and pays no Push Key out through another provider; a key that is locked goes back
-to its sender when its time ends or when the sender cancels it. There is no setting for it in this package: it stays
-off until a later version turns it on. Everything else works as before. The two ways, repaired since `0.163.2:0`: First, a Push Key could be cancelled by its sender while the same key
-was being paid out by the provider: the provider paid, and the payment it should have collected went back to the
-sender. This was used against a provider on 2026-12-31. With it, a Lightning address of a wallet that was open and
-set to Payment holding "Off" was paid while the payer's payment was sent back. Second, where the provider holds a
-payer's payment and pays the wallet itself (a first payment that opens a channel, a payment replayed to a wallet
-that was away), a wallet that answered very late could be paid while the payer had its sats back. Every earlier
-version has all of these. Nothing to set; no new permission is asked of LND. To see whether the first was used on
-a server, read the adapter's Logs: a line with the words `OUTER SETTLE FAILED` is a payment the server made and
-could not collect. Not seen by the makers: an install of `0.163.7:0` on a StartOS server. `0.163.0:0` brought the
-adapter's releases 0.161.0 to 0.163.0 in one step. First,
-providers check each other: every 10 minutes the provider asks every other listed provider whether it answers,
-and publishes its signed counts; a registry adds up what the providers saw of each other, and wallets show that as
-each provider's uptime. One new setting, *Settings → Advanced → Check the other providers* (on unless turned off).
-Second, the provider's terms are stated on its registry record, signed: the percent part of the opening fee, the
-opening fee by the number of channels opened for a wallet, the days of silence before a channel is closed, and the
-smallest channel. Third, the confirmations stated for a channel a wallet funds follow LND's own rule (1 on LND
-0.21 for the usual sizes; it said 3 to 6). `0.160.0:0` brought the adapter's releases 0.153.0 to 0.160.0 in one step and four
-settings under *Settings → Merges and whole payments*: merges (on unless turned off), whether a merge may open a
-new channel (on), the merge fee (0 unless set), and paying a recipient whole (off unless turned on); the lease
-period left empty became 180 days (it was 60), and a period the operator set is kept. `0.152.2:1` was `0.152.2:0` with one
-change in the package, and the same adapter and
-helper: the third BOLT 12 switch, the hold, now needs LND (Terminus) `0.21.8-beta:10.3` or later. An older LND sends
-a held payment back to the payer when the payee's wallet opens while the paying wallet is closed: the payee is woken
-and gets nothing. On an older LND the hold now stays off, the *Held payments* health line is red and says what to
-install, and such a payment waits at the payee's provider, as it did before the hold. `0.152.2:0` was `0.152.1:0`
-with two repairs in the adapter. First: a payment that waits
-for a wallet has a refund timer; that timer ran on while the adapter opened the channel for the payment or paid the
-wallet itself, so the payer could be refunded while the adapter's own payment to the wallet still went through. Now
-the timer waits for the adapter's own part. Second: a wallet set to Payment holding "Off" is served while it is open,
-and nothing is held for it while it is away. `0.152.1:0` was `0.152.0:0` with one repair: after it opens a new
-channel for a payment, the adapter pays over that channel only once LND lists it active. The BOLT 12 parts came with
-`0.152.0:0`; they are new and had not run on a StartOS server before that release.
+`0.163.7:1` now, from any older version, `0.163.6:0` included** ([Update](docs/cards/update.md)). `0.163.7:0` has the
+same adapter and needs no update. Nothing to set; no new permission is asked of LND. Not seen by the makers: an
+install of this version on a StartOS server.
+
+- **No channel for a payment** (since `0.163.7:0`): a payment that needs a new channel is sent back to its payer. A wallet
+  that has a channel with the provider is served as it was; a wallet that has none gets none from this version.
+- **Direct delivery is off** (since `0.163.6:0`): a payment held for a wallet that was away is handed back to LND when
+  the wallet is back, and LND passes the payer's own payment on over the wallet's channel. A payment held for a long
+  time may be refused by the wallet when LND passes it on; it then goes back to the payer.
+- **Push Key is off** (since `0.163.4:0`): the provider makes no new Push Key, pays out no claim of one and pays no Push
+  Key out through another provider. A key that is locked goes back to its sender when its time ends or when the sender
+  cancels it.
+
+There is no setting for these three in this package: each stays as it is until a later version changes it.
+
+What earlier versions brought:
+
+- `0.163.0:0`: providers check each other, the provider's terms on its registry record, signed, and the confirmations
+  stated for a channel a wallet funds follow LND's own rule (1 on LND 0.21 for the usual sizes).
+- `0.160.0:0`: four settings under *Settings → Merges and whole payments*; the lease period left empty is 180 days, and
+  a period the operator set is kept.
+- `0.152.2:1`: the third BOLT 12 switch, the hold, needs LND (Terminus) `0.21.8-beta:10.3` or later. On an older LND it
+  stays off, and the *Held payments* health line is red and says what to install.
+- `0.152.0:0`: BOLT 12.
 
 ## Download
 

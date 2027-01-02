@@ -4,7 +4,7 @@ import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 
 // The adapter cannot start without its name, its public addresses and the on-chain reserve (the operator's own
-// number, DP 2026-10-23): a critical task until Settings has them.
+// number): a critical task until Settings has them.
 export const taskSettings = sdk.setupOnInit(async (effects) => {
   const s = await storeJson
     .read((x) => ({

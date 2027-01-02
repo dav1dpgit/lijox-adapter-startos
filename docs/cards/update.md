@@ -8,25 +8,16 @@ For a server that already runs LND (Terminus) and the LIJOX Adapter. Your settin
 
 **Install LIJOX Adapter 0.163.7:0 now, over every older version. That includes `0.163.6:0`.**
 
-1. **Stop the adapter now.** StartOS → **Services** → **LIJOX Adapter** → **Stop**.
-   While it is stopped, nobody can use the faults. Your wallets cannot pay or be paid through you until you start it again. LND keeps running. Your channels and funds stay as they are.
+1. **Stop the adapter.** StartOS → **Services** → **LIJOX Adapter** → **Stop**.
+   While it is stopped, your wallets cannot pay or be paid through you until you start it again. LND keeps running. Your channels and funds stay as they are.
 
 2. **Install LIJOX Adapter 0.163.7:0.** Look at the version on the adapter's page in StartOS.
    - It shows `0.163.6:0`, `0.163.5:0`, `0.163.4:0`, `0.163.2:0` or `0.163.0:0`: do Step 4 and Step 5, and nothing else.
    - It shows an older version, or you are not sure: do every step of this card, in order. The adapter stays stopped until Step 4.
 
-3. **Read your Logs for the first fault.** Step 5, item 5.
-
-**0.163.7:0 opens no channel for a payment (adapter 0.163.7).** A payment that needs a new channel is sent back to its payer. A wallet that has a channel with you is served as it was: it pays and is paid over its channel. A wallet that has no channel with you gets none from this version, and a wallet that asks what it can receive is told what its channels can take. Nothing to set. A later version opens channels again. Your server also gives LND one answer for each payment part, on the connection on which LND offered that part, and a payment held for a wallet that was away ends inside the blocks it has.
+**0.163.7:0 opens no channel for a payment (adapter 0.163.7).** A payment that needs a new channel is sent back to its payer. A wallet that has a channel with you is served as it was: it pays and is paid over its channel. A wallet that has no channel with you gets none from this version, and a wallet that asks what it can receive is told what its channels can take. Nothing to set. A later version opens channels again.
 
 **Direct delivery stays off (since 0.163.6:0, adapter 0.163.6).** A payment held for a wallet that was away is handed back to LND when the wallet is back, and LND passes the payer's own payment on over the wallet's channel. A payment in several parts always went this way. Your server does not pay such a wallet directly any more. There is no setting for it: it stays off until a later version turns it on. A payment held for a long time may be refused by the wallet when LND passes it on; it then goes back to the payer.
-
-**What 0.163.5:0 brought (adapter 0.163.5).** Where your server holds a payer's payment and pays the wallet with a payment of its own, it asks LND for the block height at every check while that payment is under way, and looks its own payment up by its hash on every page of LND's payment list. Nothing to set.
-
-Every adapter version before 0.163.2:0 has two faults. Through them your server pays out sats and cannot collect them. The first fault was used against a provider on 2026-12-31. What the two faults were:
-
-- **A Push Key paid out and cancelled at the same moment (repaired in adapter 0.163.1).** A sender locks sats under a Push Key. Whoever has the key claims the sats. The sender may cancel a key that nobody claimed. A sender could cancel its key while that same key was being paid out: your server paid the claimant, and the payment your server should have collected went back to the sender. In the same way, a payment to the Lightning address of a wallet that was open and set to Payment holding "Off" could be paid to the wallet while the payer's payment was sent back.
-- **A wallet that answers very late (repaired in adapter 0.163.2).** In two cases your server holds a payer's payment and pays the wallet with a payment of its own: a first payment that opens a channel, and a payment sent again to a wallet that was away. A wallet that took your server's payment very late could be paid after the payer already had its sats back. No use of this fault has been seen.
 
 Nothing to set. It asks no new permission of LND.
 
@@ -34,13 +25,11 @@ Nothing to set. It asks no new permission of LND.
 
 ## What else is in this card
 
-**Since 2026-12-11 (0.152.2:0):** it closed another way a provider could lose a payment: a Lightning payment that waited for a wallet could be refunded to the payer while your server still paid the wallet.
-
 **Since 2026-12-29: LIJOX Adapter 0.163.0:0.** Three things changed by themselves. First, providers check each other: every 10 minutes your server asks every other listed provider whether it answers, and publishes what it saw, signed (ON; Step 8 says what that is and how to turn it off). Wallets show the sum of what the providers saw as each provider's uptime. Second, your record on the registry now states your terms, signed with your node's key: the percent part of your opening fee, your opening fee by the number of channels you opened for a wallet, the days of silence after which you close a wallet's channel, and your smallest channel. They are read from the settings you already have. Third, the confirmations you state for a channel a wallet funds follow LND's own rule: 1 on LND 0.21 for the usual sizes (it said 3 to 6). It asks no new permission of LND.
 
 **Since 2026-12-26: LIJOX Adapter 0.160.0:0.** It brought eight releases of the adapter in one step. Two things changed by themselves: wallets can merge their channels with you into one (ON; Step 7 says what that is and how to turn it off), and the lease period, if you left it empty, is 180 days and no longer 60 (the lease is still off unless you turned it on). One thing is new and OFF until you turn it on: paying a recipient whole (Step 7). Also in it: a shop's Register shows the payer's own fiat figure, and a changed amount replaces the first unpaid request. It asks no new permission of LND.
 
-**Since 2026-12-12: LND (Terminus) 0.21.8-beta:10.3.** If your LND is older than 10.3, do Step 2 as well, before Step 4. On an older LND, a payment that waits at your server for a closed payee came back to the payer when the paying wallet was closed at the moment the payee opened. With 10.3 it goes through. On an LND older than 10.3 the adapter keeps the hold off, and the health line "Held payments" is red and says so.
+**Since 2026-12-12: LND (Terminus) 0.21.8-beta:10.3.** If your LND is older than 10.3, do Step 2 as well, before Step 4. The hold for a closed payee needs it. On an LND older than 10.3 the adapter keeps the hold off, and the health line "Held payments" is red and says so.
 
 This update brings BOLT 12 to your provider. After it:
 
@@ -80,7 +69,7 @@ Your LND must show `0.21.8-beta:10.3` or higher. Do this step before the adapter
 What is new in this LND, beside Start9's own changes:
 
 - From 8.2: it hands two more kinds of message to the adapter ("a payment is waiting" and "send it now"). It changes no channel, no payment and nothing LND has stored.
-- From 10.3: it sends on a payment that the adapter held for a closed payee also when the paying wallet is closed at that moment. Stock LND sends such a payment back to the payer. A payment that was never held is handled as before.
+- From 10.3: it sends on a payment that the adapter held for a closed payee also when the paying wallet is closed at that moment. A payment that was never held is handled as before.
 
 ## Step 3. One LND setting
 
@@ -137,23 +126,17 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
    [Uptime] providers check each other: on
    ```
 
-5. Was the first fault used on your server? Look through the adapter's **Logs**, as far back as they go, for these words:
-   ```
-   OUTER SETTLE FAILED
-   ```
-   Each line with these words is one payment your server made and could not collect. Keep those lines. If there is none, the Logs you can see record no such payment.
-
-6. Push Key is off: about ten seconds after the start, the **Logs** hold a line that begins with these words.
+5. Push Key is off: about ten seconds after the start, the **Logs** hold a line that begins with these words.
    ```
    [PUSH-KEY] OFF on this provider
    ```
 
-7. Direct delivery is off: about ten seconds after the start, the **Logs** hold a line that begins with these words.
+6. Direct delivery is off: about ten seconds after the start, the **Logs** hold a line that begins with these words.
    ```
    [B-10] direct delivery OFF on this provider
    ```
 
-8. No channel for a payment: about ten seconds after the start, the **Logs** hold a line that begins with these words.
+7. No channel for a payment: about ten seconds after the start, the **Logs** hold a line that begins with these words.
    ```
    [JIT] this release opens no channel for a payment
    ```
@@ -189,7 +172,7 @@ One thing to know about backups: the helper's own file is not in the StartOS bac
 They are in LIJOX Adapter → **Actions** → **Settings** → **Merges and whole payments**. Nothing to do unless you want one changed.
 
 1. **Merge a wallet's channels into one.** ON.
-   A wallet with two or more channels with you can make them into one. The wallet pays you out of the channels that will close. You pay the same amount, less the fee, back to it on the same payment hash, through the one channel that stays. The wallet then closes the others. You collect only once the wallet has taken your payment: neither side can end with both.
+   A wallet with two or more channels with you can make them into one. The wallet pays you out of the channels that will close. You pay the same amount, less the fee, back to it on the same payment hash, through the one channel that stays. The wallet then closes the others.
    The fee the wallet pays you: the mining fee of each close of a channel you opened, your merge fee, and, for a new channel, your listed opening fee.
 
 2. **A merge may open a new channel.** ON.

@@ -29,7 +29,7 @@ const env = process.env
 const [restHost, restPort] = splitHostPort(env.LND_REST || '')
 const KEYS = env.KEYS_DIR || '/data/lnd-keys'
 const CLOSE_PERMISSIONS = [{ entity: 'uri', action: '/lnrpc.Lightning/CloseChannel' }]
-// the offers helper's two rights on LND (DP, 2026-12-08: "Approved" — read onion messages and send onion messages only)
+// the offers helper's two rights on LND (read onion messages and send onion messages only)
 const OFFERS_PERMISSIONS = [
   { entity: 'uri', action: '/lnrpc.Lightning/SubscribeOnionMessages' },
   { entity: 'uri', action: '/lnrpc.Lightning/SendOnionMessage' },

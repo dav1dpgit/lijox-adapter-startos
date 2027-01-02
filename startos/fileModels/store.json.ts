@@ -4,7 +4,7 @@ import { defaultOrigins, defaultRegistry } from '../utils'
 
 // Settings (the Settings action writes them) and the secrets made at install. A number left empty means "the
 // adapter's own default" — the env variable is not set, so no default is copied here and none can drift. The one
-// exception is the on-chain reserve: the operator sets it himself (DP, 2026-10-23), so it has no default at all.
+// exception is the on-chain reserve: the operator sets it himself, so it has no default at all.
 const num = z.number().nullable().catch(null)
 const str = z.string().nullable().catch(null)
 
@@ -65,8 +65,7 @@ const shape = z.looseObject({
   tataraChannelPools: z.boolean().catch(false),
   tataraChannelSizes: str,
 
-  // BOLT 12 (0.152.0:0) — ON unless the operator turns one off (DP, 2026-12-10 20:46: "these switches should be
-  // default-on"; before that word they were off until turned on). A store written by an earlier version has none
+  // BOLT 12 (0.152.0:0) — ON unless the operator turns one off. A store written by an earlier version has none
   // of the three, so an update turns them on. The two async ones still do nothing on an LND without the second
   // patch (run-adapter.sh, run-offers.sh), and a health line says so.
   offersOn: z.boolean().catch(true),
