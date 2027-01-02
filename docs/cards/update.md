@@ -1,27 +1,28 @@
 # LIJOX on your Start9: Update
 
-Card of 2027-01-01 · LIJOX Adapter 0.163.7:0 · LND (Terminus) 0.21.8-beta:10.3 or higher
+Card of 2027-01-02 · LIJOX Adapter 0.163.7:1 · LND (Terminus) 0.21.8-beta:10.3 or higher
 
 For a server that already runs LND (Terminus) and the LIJOX Adapter. Your settings, channels and funds stay.
 
 ## Do this now
 
-**Install LIJOX Adapter 0.163.7:0 now, over every older version. That includes `0.163.6:0`.**
+**Install LIJOX Adapter 0.163.7:1 now, over every older version. That includes `0.163.6:0`.**
 
 1. **Stop the adapter.** StartOS → **Services** → **LIJOX Adapter** → **Stop**.
    While it is stopped, your wallets cannot pay or be paid through you until you start it again. LND keeps running. Your channels and funds stay as they are.
 
-2. **Install LIJOX Adapter 0.163.7:0.** Look at the version on the adapter's page in StartOS.
+2. **Install LIJOX Adapter 0.163.7:1.** Look at the version on the adapter's page in StartOS.
+   - It shows `0.163.7:0`: you have the same adapter already. Press **Start** and do nothing else.
    - It shows `0.163.6:0`, `0.163.5:0`, `0.163.4:0`, `0.163.2:0` or `0.163.0:0`: do Step 4 and Step 5, and nothing else.
    - It shows an older version, or you are not sure: do every step of this card, in order. The adapter stays stopped until Step 4.
 
-**0.163.7:0 opens no channel for a payment (adapter 0.163.7).** A payment that needs a new channel is sent back to its payer. A wallet that has a channel with you is served as it was: it pays and is paid over its channel. A wallet that has no channel with you gets none from this version, and a wallet that asks what it can receive is told what its channels can take. Nothing to set. A later version opens channels again.
+**0.163.7:1 opens no channel for a payment (adapter 0.163.7).** A payment that needs a new channel is sent back to its payer. A wallet that has a channel with you is served as it was: it pays and is paid over its channel. A wallet that has no channel with you gets none from this version, and a wallet that asks what it can receive is told what its channels can take. Nothing to set. A later version opens channels again.
 
 **Direct delivery stays off (since 0.163.6:0, adapter 0.163.6).** A payment held for a wallet that was away is handed back to LND when the wallet is back, and LND passes the payer's own payment on over the wallet's channel. A payment in several parts always went this way. Your server does not pay such a wallet directly any more. There is no setting for it: it stays off until a later version turns it on. A payment held for a long time may be refused by the wallet when LND passes it on; it then goes back to the payer.
 
 Nothing to set. It asks no new permission of LND.
 
-**Push Key is off in 0.163.7:0, as since 0.163.4:0.** Your server makes no new Push Key, pays out no claim of one, and pays no Push Key out through another provider. A Push Key that is locked on your server goes back to its sender when its time ends or when the sender cancels it. There is no setting for it: it stays off until a later version turns it on. Everything else your provider does works as before.
+**Push Key is off in 0.163.7:1, as since 0.163.4:0.** Your server makes no new Push Key, pays out no claim of one, and pays no Push Key out through another provider. A Push Key that is locked on your server goes back to its sender when its time ends or when the sender cancels it. There is no setting for it: it stays off until a later version turns it on. Everything else your provider does works as before.
 
 ## What else is in this card
 
@@ -77,10 +78,10 @@ Skip this step if it already reads `10`.
 
 LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set it to `10`. Save. LND restarts by itself. Wait until it shows Running.
 
-## Step 4. LIJOX Adapter 0.163.7:0
+## Step 4. LIJOX Adapter 0.163.7:1
 
 1. Open the release and download `lijox-adapter_x86_64.s9pk`:
-   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.163.7_0
+   https://github.com/dav1dpgit/lijox-adapter-startos/releases/tag/v0.163.7_1
 
 2. Check the file.
 
@@ -94,7 +95,7 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
    ```
    The answer must read:
    ```
-   7b28e958046a8213f52978abe542842a0a279d82bcd9d9e3677b8631fc517c10
+   5966a873598088677d6ba06110fcefef2eee79c6369c92bac6cebb4b82489527
    ```
 
 3. StartOS → **Sideload** → choose the file → confirm.
@@ -103,7 +104,7 @@ LND → **Actions** → **Channel Settings** → **Max Pending Channels**: set i
 
 ## Step 5. Check
 
-1. The adapter's page shows version `0.163.7:0`, and its health lines are green: API · LND link · LND (Terminus) · Offers helper · Async payments · Held payments · Cloudflare tunnel.
+1. The adapter's page shows version `0.163.7:1`, and its health lines are green: API · LND link · LND (Terminus) · Offers helper · Async payments · Held payments · Cloudflare tunnel.
 
 2. The adapter's **Logs** hold three lines that contain these words. Other lines stand between them.
    ```
@@ -232,8 +233,8 @@ Get-FileHash .\lijox-adapter_aarch64.s9pk -Algorithm SHA256
 shasum -a 256 lijox-adapter_aarch64.s9pk
 ```
 
-For LIJOX Adapter 0.163.7:0 it must read:
+For LIJOX Adapter 0.163.7:1 it must read:
 
 ```
-48ad01b21cbdcdfeacac411ad276b557705478d8ba2ad798d6d57c1476222bb1
+3c61ab44a6b029212f88e73172d376b95603d9fc4590e86e4507fa83809332b4
 ```
